@@ -1,0 +1,362 @@
+{
+  "schemaVersion": 1,
+  "feedId": "city-butlerville-bus-interior",
+  "videoSha256": "cc8cbd36b517fa26f46fcf183154b3bf5ab67a7b028681e7f2ccb33db6f025bf",
+  "annotationSha256": "4c405e6e635074f48fd6f10455f48fdf65f7dd1e5c099ecaaeb901e353f9aace",
+  "sourceWidth": 1280,
+  "sourceHeight": 720,
+  "duration": 18.5,
+  "maxGapSeconds": 0.51,
+  "method": "Manually measured anonymous head centers with a reviewed per-person foreground sign cutout",
+  "reviewScope": "One anonymous waiting-room subject only, native frames0–431 at24fps (0–17.958333s). Remaining time is UNKNOWN, including the credited18–18.5s dissolve. Sign mask clips marker strokes only; no inferred head behind the sign and no whole-crowd claim.",
+  "sourceProvenance": {
+    "candidateSha256": "1cadcfeff1115ccc8718f6a60422561c8d29581d308e50f71ea3acc58b18eda4",
+    "headGeometryCandidateSha256": "20e5c5bbd7f363d60745839348d756c0d8907e57afd0495aa8c23cf82e574ad5",
+    "reviewRef": "R359_ROOT_PIXEL_AND_R360_INDEPENDENT_REVIEW_APPROVED_WAITING_ROOM_HEAD",
+    "sourceLoopSha256": "cc8cbd36b517fa26f46fcf183154b3bf5ab67a7b028681e7f2ccb33db6f025bf",
+    "nativeFrameRate": "24/1",
+    "timeBase": "1/12288",
+    "nativeObservationCount": 37,
+    "firstNativeFrame": 0,
+    "lastNativeFrame": 431,
+    "firstNativePts": 0,
+    "lastNativePts": 220672,
+    "headMeasurementUncertaintyPixels": 3,
+    "maskMeasurementUncertaintyPixels": 1,
+    "excludedDissolve": {
+      "start": 18,
+      "end": 18.5,
+      "lastTrustedNativeFrame": 431
+    },
+    "coverageBoundaryKind": "BOUNDED_REVIEW_SCOPE_NOT_PRESENCE_OR_ABSENCE",
+    "signMask": {
+      "scope": "person-01",
+      "sourcePixelPolygon": [
+        [
+          897,
+          85
+        ],
+        [
+          929,
+          89
+        ],
+        [
+          928,
+          120
+        ],
+        [
+          897,
+          119
+        ]
+      ],
+      "start": 0,
+      "end": 18
+    }
+  },
+  "tracks": [
+    {
+      "id": "person-01",
+      "reviewedSpans": [
+        {
+          "start": 0,
+          "end": 17.958333333333332,
+          "reviewRef": "R359_ROOT_PIXEL_AND_R360_INDEPENDENT_REVIEW_APPROVED_WAITING_ROOM_HEAD"
+        }
+      ],
+      "keyframes": [
+        {
+          "t": 0,
+          "cx": 0.73125,
+          "cy": 0.14583333333333334,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 0.5,
+          "cx": 0.73359375,
+          "cy": 0.14583333333333334,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 1,
+          "cx": 0.72265625,
+          "cy": 0.14583333333333334,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 1.5,
+          "cx": 0.721875,
+          "cy": 0.14583333333333334,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 2,
+          "cx": 0.728125,
+          "cy": 0.14583333333333334,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 2.5,
+          "cx": 0.73125,
+          "cy": 0.14583333333333334,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 3,
+          "cx": 0.72890625,
+          "cy": 0.14722222222222223,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 3.5,
+          "cx": 0.7265625,
+          "cy": 0.14722222222222223,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 4,
+          "cx": 0.72734375,
+          "cy": 0.14722222222222223,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 4.5,
+          "cx": 0.728125,
+          "cy": 0.14722222222222223,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 5,
+          "cx": 0.728125,
+          "cy": 0.14722222222222223,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 5.5,
+          "cx": 0.728125,
+          "cy": 0.14722222222222223,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 6,
+          "cx": 0.7296875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 6.5,
+          "cx": 0.7296875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 7,
+          "cx": 0.7296875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 7.5,
+          "cx": 0.7296875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 8,
+          "cx": 0.7296875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 8.5,
+          "cx": 0.7296875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 9,
+          "cx": 0.73125,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 9.5,
+          "cx": 0.7296875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 10,
+          "cx": 0.7296875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 10.5,
+          "cx": 0.73046875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 11,
+          "cx": 0.73046875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 11.5,
+          "cx": 0.73046875,
+          "cy": 0.15,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 12,
+          "cx": 0.73125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 12.5,
+          "cx": 0.73125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 13,
+          "cx": 0.73125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 13.5,
+          "cx": 0.73125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 14,
+          "cx": 0.73125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 14.5,
+          "cx": 0.73125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 15,
+          "cx": 0.7328125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 15.5,
+          "cx": 0.7328125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 16,
+          "cx": 0.7328125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 16.5,
+          "cx": 0.7328125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 17,
+          "cx": 0.7328125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 17.5,
+          "cx": 0.7328125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 17.958333333333332,
+          "cx": 0.7328125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 18,
+          "cx": 0.7328125,
+          "cy": 0.15138888888888888,
+          "size": 0.04722222222222222,
+          "visible": false
+        }
+      ],
+      "timedOcclusionPolygons": [
+        {
+          "start": 0,
+          "end": 18,
+          "polygons": [
+            [
+              {
+                "x": 0.70078125,
+                "y": 0.11805555555555555
+              },
+              {
+                "x": 0.72578125,
+                "y": 0.12361111111111112
+              },
+              {
+                "x": 0.725,
+                "y": 0.16666666666666666
+              },
+              {
+                "x": 0.70078125,
+                "y": 0.16527777777777777
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -263,6 +263,19 @@ it('m04 final four tracks preserve unknown boundaries and reviewed foreground ti
  for(const w of d.tracks[12].timedOcclusionPolygons!)expect(w.polygons).toEqual([column]);
 });
 
+it('G331 waiting-room head keeps its scoped sign mask and excludes the dissolved tail',()=>{
+ const id='city-butlerville-bus-interior',d=trackingFor(id)!;
+ expect(d.videoSha256).toBe('cc8cbd36b517fa26f46fcf183154b3bf5ab67a7b028681e7f2ccb33db6f025bf');
+ expect(crypto.createHash('sha256').update(fs.readFileSync(`public/media/${id}/loop.mp4`)).digest('hex')).toBe(d.videoSha256);
+ expect(d.tracks.map(t=>t.id)).toEqual(['person-01']);expect(d.tracks[0].marker).toBeUndefined();expect(d.occlusionPolygons).toBeUndefined();
+ expect(d.tracks[0].timedOcclusionPolygons).toEqual([{start:0,end:18,polygons:[[{x:897/1280,y:85/720},{x:929/1280,y:89/720},{x:928/1280,y:120/720},{x:897/1280,y:119/720}]]}]);
+ for(const t of [0,1.5,2,9,17.5,431/24])expect(sampleHeadTracks(d,t)).toHaveLength(1);
+ for(const t of [-.01,431/24+.0001,18,18.49,18.5])expect(sampleHeadTracks(d,t)).toEqual([]);
+ expect(d.tracks[0].keyframes.at(-1)).toMatchObject({t:18,visible:false});
+ const raw=JSON.parse(fs.readFileSync(`public/media/${id}/head-tracks.json`,'utf8'));
+ expect(raw.sourceProvenance.candidateSha256).toBe('1cadcfeff1115ccc8718f6a60422561c8d29581d308e50f71ea3acc58b18eda4');expect(raw.runtimeImportApproved).toBeUndefined();
+});
+
 it('G420 March13 preserves three reviewed people and unknown entry/exit intervals',()=>{
  const id='city-butlerville-event-7d22021afd528fd44780',d=trackingFor(id)!;
  expect(d.videoSha256).toBe(crypto.createHash('sha256').update(fs.readFileSync(`public/media/${id}/loop.mp4`)).digest('hex'));
