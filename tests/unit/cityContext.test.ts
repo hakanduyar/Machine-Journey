@@ -80,9 +80,9 @@ describe('initial ownership: Butlerville (its thirty-four real feeds)', () => {
     for (const t of layoutOf('cairo')) expect(IDS[t.feedIndex]).toBe('city-cairo'); // explicit one-source fixture
     expect(layoutOf('cairo').map((t) => t.id)).toEqual(layoutOf('butlerville').map((t) => t.id)); // stable tile ids across cities
   });
-  it('a multi-clip city (Paris owns 9) binds its tiles only to its own nine and its deck cycles only them', () => {
+  it('a multi-clip city (Paris owns 10) binds its tiles only to its own ten and its deck cycles only them', () => {
     const own = cityFeedIds(cityById('paris'));
-    expect(own.length).toBe(9); expect(own[0]).toBe('city-paris');
+    expect(own.length).toBe(10); expect(own[0]).toBe('city-paris');
     const used = new Set(layoutOf('paris').map((t) => IDS[t.feedIndex]));
     for (const f of used) expect(own).toContain(f);
     expect(used.size).toBeGreaterThan(1);
@@ -235,8 +235,8 @@ describe('capped playback for the active city', () => {
     const ent = desiredPlayback({ stage: 'entering', selectedFeed: -1, targetFeed: cairo, feedCount: n, pool: catalog('cairo'), extra: [cairo] });
     expect(IDS.filter((_, i) => ent[i])).toEqual(['city-cairo']);
   });
-  it('entering an nine-clip city decodes the ready target plus a small near set of its OWN feeds, never more than three; a mosaic hold plays the city pool', () => {
-    const pool = catalog('paris'); expect(pool.length).toBe(9);
+  it('entering a ten-clip city decodes the ready target plus a small near set of its OWN feeds, never more than three; a mosaic hold plays the city pool', () => {
+    const pool = catalog('paris'); expect(pool.length).toBe(10);
     const target = pool[2];
     const ent = desiredPlayback({ stage: 'entering', selectedFeed: -1, targetFeed: target, feedCount: n, pool, extra: [target] });
     const on = IDS.filter((_, i) => ent[i]);
