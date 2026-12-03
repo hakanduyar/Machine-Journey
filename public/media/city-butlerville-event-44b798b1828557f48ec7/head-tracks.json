@@ -1,0 +1,201 @@
+{
+  "schemaVersion": 1,
+  "feedId": "city-butlerville-event-44b798b1828557f48ec7",
+  "videoSha256": "8f46c9ba0e462e88ea95660a3d0dcf6b5bead325eb537344b3df6a0148669703",
+  "annotationSha256": "363734953adf9ba0f4ef6431db9bff20bee4bccd617e088399b4fa309358424e",
+  "sourceWidth": 1280,
+  "sourceHeight": 720,
+  "duration": 16,
+  "maxGapSeconds": 0.21,
+  "method": "Manual anonymous head measurements at exact native0.2s samples; no detector or identity classification",
+  "reviewScope": "One anonymous ascending person6.2–10.2s only. All time outside this interval is UNKNOWN, not absence. Doorway uncertainty after the reviewed interval is not tracked. Natural hard-wrap source; no whole-clip or all-people claim.",
+  "sourceProvenance": {
+    "candidateSha256": "99323ab1ed9e20999847104db0f8dec69e66b6247098f8b26af0e7b288a9fa36",
+    "reviewRef": "R365_ROOT_AND_R367A_INDEPENDENT_APPROVED_BOUNDED_STAIRWELL_HEAD",
+    "nativeFrameRate": "30/1",
+    "timeBase": "1/15360",
+    "nativeObservationCount": 21,
+    "firstNativeFrame": 186,
+    "lastNativeFrame": 306,
+    "firstNativePts": 95232,
+    "lastNativePts": 156672,
+    "uncertaintyPixels": 4,
+    "coverageBoundaryKind": "BOUNDED_REVIEW_SCOPE_NOT_PRESENCE_OR_ABSENCE",
+    "trailingHiddenKeyKind": "VISIBILITY_BOUNDARY_NOT_CROSSFADE"
+  },
+  "tracks": [
+    {
+      "id": "person-01",
+      "reviewedSpans": [
+        {
+          "start": 6.2,
+          "end": 10.2,
+          "reviewRef": "R365_ROOT_AND_R367A_INDEPENDENT_APPROVED_BOUNDED_STAIRWELL_HEAD"
+        }
+      ],
+      "keyframes": [
+        {
+          "t": 6.166666666666667,
+          "cx": 0.42578125,
+          "cy": 0.7125,
+          "size": 0.1388888888888889,
+          "visible": false
+        },
+        {
+          "t": 6.2,
+          "cx": 0.42578125,
+          "cy": 0.7125,
+          "size": 0.1388888888888889,
+          "visible": true
+        },
+        {
+          "t": 6.4,
+          "cx": 0.43203125,
+          "cy": 0.6263888888888889,
+          "size": 0.125,
+          "visible": true
+        },
+        {
+          "t": 6.6,
+          "cx": 0.4765625,
+          "cy": 0.5277777777777778,
+          "size": 0.125,
+          "visible": true
+        },
+        {
+          "t": 6.8,
+          "cx": 0.48671875,
+          "cy": 0.4708333333333333,
+          "size": 0.1111111111111111,
+          "visible": true
+        },
+        {
+          "t": 7,
+          "cx": 0.49765625,
+          "cy": 0.4111111111111111,
+          "size": 0.10833333333333334,
+          "visible": true
+        },
+        {
+          "t": 7.2,
+          "cx": 0.49453125,
+          "cy": 0.3611111111111111,
+          "size": 0.10555555555555556,
+          "visible": true
+        },
+        {
+          "t": 7.4,
+          "cx": 0.521875,
+          "cy": 0.3263888888888889,
+          "size": 0.1,
+          "visible": true
+        },
+        {
+          "t": 7.6,
+          "cx": 0.53359375,
+          "cy": 0.30277777777777776,
+          "size": 0.09166666666666666,
+          "visible": true
+        },
+        {
+          "t": 7.8,
+          "cx": 0.5375,
+          "cy": 0.2972222222222222,
+          "size": 0.08888888888888889,
+          "visible": true
+        },
+        {
+          "t": 8,
+          "cx": 0.53359375,
+          "cy": 0.30277777777777776,
+          "size": 0.08333333333333333,
+          "visible": true
+        },
+        {
+          "t": 8.2,
+          "cx": 0.53359375,
+          "cy": 0.3125,
+          "size": 0.07777777777777778,
+          "visible": true
+        },
+        {
+          "t": 8.4,
+          "cx": 0.54921875,
+          "cy": 0.325,
+          "size": 0.06944444444444445,
+          "visible": true
+        },
+        {
+          "t": 8.6,
+          "cx": 0.56875,
+          "cy": 0.3402777777777778,
+          "size": 0.06388888888888888,
+          "visible": true
+        },
+        {
+          "t": 8.8,
+          "cx": 0.5765625,
+          "cy": 0.3541666666666667,
+          "size": 0.06111111111111111,
+          "visible": true
+        },
+        {
+          "t": 9,
+          "cx": 0.57421875,
+          "cy": 0.3680555555555556,
+          "size": 0.058333333333333334,
+          "visible": true
+        },
+        {
+          "t": 9.2,
+          "cx": 0.57421875,
+          "cy": 0.3902777777777778,
+          "size": 0.05555555555555555,
+          "visible": true
+        },
+        {
+          "t": 9.4,
+          "cx": 0.57421875,
+          "cy": 0.39305555555555555,
+          "size": 0.05277777777777778,
+          "visible": true
+        },
+        {
+          "t": 9.6,
+          "cx": 0.58046875,
+          "cy": 0.39861111111111114,
+          "size": 0.05,
+          "visible": true
+        },
+        {
+          "t": 9.8,
+          "cx": 0.58203125,
+          "cy": 0.4027777777777778,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 10,
+          "cx": 0.578125,
+          "cy": 0.4041666666666667,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 10.2,
+          "cx": 0.5640625,
+          "cy": 0.4097222222222222,
+          "size": 0.04722222222222222,
+          "visible": true
+        },
+        {
+          "t": 10.233333333333333,
+          "cx": 0.5640625,
+          "cy": 0.4097222222222222,
+          "size": 0.04722222222222222,
+          "visible": false
+        }
+      ]
+    }
+  ]
+}
