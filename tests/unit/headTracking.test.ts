@@ -6,6 +6,22 @@ import {computeCrop} from '../../src/journey/geometry';
 const fixture=(keys:HeadTracking['tracks'][number]['keyframes']):HeadTracking=>({...PILOT_TRACKING,tracks:[{id:'fixture',keyframes:keys}]});
 const k=(t:number,visible=true)=>({t,cx:.5,cy:.4,size:.1,visible});
 
+it('Istanbul ferry has one source-bound compact cabin marker only during reviewed 6-9s',()=>{
+ const id='city-istanbul-canal',d=trackingFor(id)!;
+ expect(d.videoSha256).toBe('a01c56d9ec8694a90365691584347881fc12658559f97a7414271e1a66023e70');
+ expect(d.videoSha256).toBe(crypto.createHash('sha256').update(fs.readFileSync(`public/media/${id}/loop.mp4`)).digest('hex'));
+ expect(d.tracks).toHaveLength(1);const tr=d.tracks[0];expect(tr.marker).toBe('vehicle-square');
+ expect(tr.reviewedSpans).toEqual([{start:6,end:9,reviewRef:'R318_ROOT_REVIEW_APPROVED_BOUNDED_FERRY_CABIN_6_TO_9'}]);
+ expect(tr.keyframes.filter(k=>k.visible).map(k=>k.t)).toEqual([6,6.5,7,7.5,8,8.5,9]);
+ for(const t of [0,.25,1,2.5,3.5,4,5.999,9.001,17.49,17.5])expect(sampleHeadTracks(d,t)).toEqual([]);
+ for(const t of [6,6.25,7.75,8.5,9]){const keys=sampleHeadTracks(d,t);expect(keys).toHaveLength(1);expect(keys[0]).toMatchObject({marker:'vehicle-square',size:42/720});}
+ expect(sampleHeadTracks(d,6)[0]).toMatchObject({cx:480/1280,cy:210/720});expect(sampleHeadTracks(d,9)[0]).toMatchObject({cx:345/1280,cy:210/720});
+ expect(d.occlusionPolygons).toBeUndefined();expect(tr.timedOcclusionPolygons).toBeUndefined();
+ const raw=JSON.parse(fs.readFileSync(`public/media/${id}/object-tracks.json`,'utf8'));
+ expect(raw.sourceProvenance.candidateSha256).toBe('161c726a263fb1b3753101e9b8b681cfbb5dba0cdf6accbfd896bd109338bec9');
+ expect(raw.sourceProvenance.coverageEndKind).toBe('CONSERVATIVE_REVIEW_SCOPE_NOT_DISAPPEARANCE');
+});
+
 it('m04 preserves fourteen reviewed tracks without bridging unknown crossings or dissolve',()=>{
  const d=trackingFor('m04')!;expect(d.videoSha256).toBe(crypto.createHash('sha256').update(fs.readFileSync('public/media/m04/loop.mp4')).digest('hex'));expect(d.tracks).toHaveLength(14);expect(d.tracks[0].keyframes).toHaveLength(569);expect(d.tracks[0].timedOcclusionPolygons).toBeUndefined();expect(d.tracks[1].keyframes).toHaveLength(559);
  for(let n=0;n<588;n++){expect(sampleHeadTracks(d,n/24)).toHaveLength(n>568?0:10-(n>=150&&n<=159?1:0)-(n>=399&&n<=417?1:0)-(n>=393&&n<=417?1:0)-(n>=533&&n<=542?1:0)-(n>=333&&n<=355?1:0)-(n>=273&&n<=277?1:0)-(n>=424&&n<=429?1:0)-(n>=77&&n<=85?1:0)+((n>=285&&n<=381)||(n>=390&&n<=568)?1:0)+(n<=272||(n>=376&&n<=551)?1:0)+(n<=176||(n>=248&&n<=364)?1:0)+(n<=161||(n>=220&&n<=339)?1:0));if(n<=568)expect(d.tracks[0].keyframes[n].t).toBe(n/24);}
