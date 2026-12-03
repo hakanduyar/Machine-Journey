@@ -1,6 +1,6 @@
 import {
-  CADENCE, REDUCED_T, STATUSES, TRANSCRIPT, counterAt, envelopeAt, fileNumber, lossAt, phaseOf, statusStep, transcriptReveal,
-  transcriptStep, trendAt, waveAt, type CityFacts, type Role,
+  CADENCE, REDUCED_T, STATUSES, TRANSCRIPT, activityAt, counterAt, eventAt, eventsBetween, feedParams, noiseAt, spectrumAt, unit, envelopeAt, fileNumber, lossAt, phaseOf, statusStep, transcriptReveal,
+  transcriptStep, trendAt, waveAt, type CityFacts, type FeedParams, type Recipe, type Role,
 } from './companions';
 
 /** Fixed texture size of every companion canvas; content is drawn in the panel's own aspect and scaled to it (no distortion). */
@@ -15,6 +15,8 @@ export interface CompanionDraw {
   /** Seconds on the shared animation clock (frozen composition when `reduced`). */
   time: number; reduced: boolean;
   city: CityFacts; cityId: string | null; slot: number; feedLabel: string;
+  /** Stable feed identity (production always passes it); seeds every recipe / profile, unlike the generic display label. */
+  feedId?: string;
   portraitIdx: number; portraits: HTMLImageElement | null;
 }
 
@@ -28,7 +30,7 @@ function put(c: Ctx, s: string, x: number, y: number, size: number, color: strin
 }
 /** Main heading with ONE small honest tag beside it (the heading dominates; provenance stays visible but quiet). */
 function head(c: Ctx, title: string, tag: string, x: number, y: number, size: number, maxW: number, paper = false) {
-  put(c, title, x, y, size, paper ? PAPER_INK : INK, maxW * 0.62, '600 ');
+  put(c, title, x, y, size, paper ? PAPER_INK : INK, maxW * (tag ? 0.62 : 0.9), '600 '); if (!tag) return;
   const w = c.measureText(title).width;
   put(c, tag, x + w + size * 0.7, y, size * 0.5, paper ? PAPER_DIM : DIM, Math.max(10, maxW - w - size * 0.7));
 }
@@ -49,28 +51,38 @@ const demo = (c: Ctx, W: number, size: number, paper = false) => {
   c.strokeStyle = paper ? PAPER_DIM : LINE; c.lineWidth = 1.5; c.strokeRect(W - tw - size * 1.1, size * 0.5, tw + size * 0.7, size * 1.3);
   c.fillStyle = paper ? PAPER_DIM : DIM; c.fillText('DEMO', W - tw - size * 0.75, size * 1.45);
 };
+const tri = (x: number) => { const f = x - Math.floor(x); return f < 0.5 ? f * 2 : 2 - f * 2; };
 const mmss = (s: number) => `${String(Math.floor(s / 60) % 100).padStart(2, '0')}:${String(Math.floor(s) % 60).padStart(2, '0')}`;
 
 const PAINT: Record<Role, (c: Ctx, W: number, H: number, d: CompanionDraw, t: number) => void> = {
-  portrait(c, W, H, d) {
+  portrait(c, W, H, d, t) {
+    // ABSTRACT PROFILE: seeded irregular node fingerprint + scan; no face, no identity (feed-seeded via feedParams)
     backing(c, W, H);
+    const p = feedParams(d.feedId, d.cityId, d.slot); const tt = t + p.phase;
     const pad = W * 0.06; const ph = H * 0.76; const pw = W - pad * 2;
     c.fillStyle = '#0d1418'; c.fillRect(pad, pad, pw, ph);
-    const im = d.portraits;
-    if (im && im.complete && im.naturalWidth > 0) {
-      const col = im.naturalWidth / 3; // three equal columns (512 x 1024): head-and-shoulders crop from the top of the column
-      const sh = Math.min(im.naturalHeight, col * (ph / pw));
-      c.drawImage(im, d.portraitIdx * col, 0, col, sh, pad, pad, pw, ph);
-    } else put(c, 'PORTRAIT LOADING', pad + pw * 0.08, pad + ph / 2, H * 0.05, DIM, pw * 0.84);
+    const n = 14 + Math.floor(p.a * 10); const sy = tri(tt / (4 + p.b * 3));
+    const pts = Array.from({ length: n }, (_, i) => ({
+      x: pad + pw * (0.08 + 0.84 * (unit(p.seed, i * 2) * 0.8 + 0.2 * noiseAt(p.seed + i, tt * 0.25))),
+      y: pad + ph * (0.08 + 0.84 * (unit(p.seed, i * 2 + 1) * 0.8 + 0.2 * noiseAt(p.seed + i + 99, tt * 0.22))),
+    }));
+    c.lineWidth = 1;
+    pts.forEach((a, i) => {
+      const near = pts.map((b, j) => ({ j, d: j === i ? 1e9 : Math.hypot(a.x - b.x, a.y - b.y) })).sort((u, v) => u.d - v.d).slice(0, 2);
+      near.forEach(({ j }) => { const b = pts[j]; c.strokeStyle = j % 3 === 0 ? 'rgba(233,240,242,0.55)' : 'rgba(140,210,225,0.28)'; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, a.y); c.lineTo(b.x, b.y); c.stroke(); });
+    });
+    pts.forEach((a, i) => { const lit = Math.max(0, 1 - Math.abs((a.y - pad) / ph - sy) * 8); const r = 2 + 3 * unit(p.seed, i + 40) + 3 * lit; c.fillStyle = lit > 0.3 ? INK : CYAN; c.fillRect(a.x - r / 2, a.y - r / 2, r, r); });
+    c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = 2; c.beginPath(); c.moveTo(pad, pad + sy * ph); c.lineTo(pad + pw, pad + sy * ph); c.stroke();
+    c.fillStyle = RED; c.fillRect(pad, pad + ph - 3, pw * (0.2 + 0.5 * p.c), 3);
     brackets(c, pad, pad, pw, ph, Math.min(pw, ph) * 0.12);
     const fs = Math.min(H * 0.052, W * 0.075);
-    put(c, `SUBJECT F-${fileNumber(d.cityId, d.slot)}`, pad, pad + ph + fs * 1.45, fs, INK, pw, '600 ');
-    put(c, 'FICTIONAL · AI-GENERATED', pad, pad + ph + fs * 2.6, fs * 0.8, DIM, pw);
+    put(c, `PROFILE P-${fileNumber(d.cityId, d.slot)}`, pad, pad + ph + fs * 1.45, fs, INK, pw, '600 ');
+    put(c, d.feedLabel, pad, pad + ph + fs * 2.6, fs * 0.8, DIM, pw * 0.7); demo(c, W, fs * 0.8);
   },
   dossier(c, W, H, d, t) {
     backing(c, W, H);
     const x = W * 0.06; const fs = Math.min(H * 0.078, W * 0.056); const ph = phaseOf(d.cityId, d.slot, 'dossier');
-    head(c, 'RECORD', 'FICTIONAL', x, H * 0.14, fs * 1.3, W * 0.66);
+    head(c, 'RECORD', '', x, H * 0.14, fs * 1.3, W * 0.66);
     demo(c, W, fs * 0.8);
     c.strokeStyle = LINE; c.lineWidth = 1; c.beginPath(); c.moveTo(x, H * 0.2); c.lineTo(W - x, H * 0.2); c.stroke();
     const status = STATUSES[statusStep(t + ph) % STATUSES.length];
@@ -90,7 +102,7 @@ const PAINT: Record<Role, (c: Ctx, W: number, H: number, d: CompanionDraw, t: nu
     backing(c, W, H);
     const x = W * 0.03; const fs = H * 0.13; const ph = phaseOf(d.cityId, d.slot, 'wave');
     const lost = lossAt(t); // one coordinated dropout event on the shared clock (not per-card blinking); 0 in the reduced composition
-    head(c, 'SIGNAL', 'SIMULATED', x, H * 0.2, fs * 1.1, W * 0.66);
+    head(c, 'SIGNAL', '', x, H * 0.2, fs * 1.1, W * 0.66);
     demo(c, W, fs * 0.8);
     const y0 = H * 0.3; const y1 = H * 0.78; const mid = (y0 + y1) / 2;
     c.strokeStyle = 'rgba(233,240,242,0.14)'; c.lineWidth = 1;
@@ -109,7 +121,7 @@ const PAINT: Record<Role, (c: Ctx, W: number, H: number, d: CompanionDraw, t: nu
     backing(c, W, H);
     const x = W * 0.04; const fs = H * 0.115; const ph = phaseOf(d.cityId, d.slot, 'transcript');
     const step = transcriptStep(t + ph); const reveal = transcriptReveal(t + ph);
-    head(c, 'TRANSCRIPT', 'SAMPLE · NOT AUDIO', x, H * 0.18, fs * 1.05, W * 0.74);
+    head(c, 'TRANSCRIPT', '', x, H * 0.18, fs * 1.05, W * 0.74);
     demo(c, W, fs * 0.7);
     c.strokeStyle = LINE; c.lineWidth = 1; c.beginPath(); c.moveTo(x, H * 0.26); c.lineTo(W - x, H * 0.26); c.stroke();
     for (let k = 2; k >= 0; k--) {
@@ -123,7 +135,6 @@ const PAINT: Record<Role, (c: Ctx, W: number, H: number, d: CompanionDraw, t: nu
     backing(c, W, H, true);
     const x = W * 0.08; const fs = Math.min(H * 0.055, W * 0.085);
     put(c, 'RECORD', x, H * 0.11, fs * 1.4, PAPER_INK, W * 0.84, '600 ');
-    put(c, 'SAMPLE FORM · FICTIONAL', x, H * 0.165, fs * 0.72, PAPER_DIM, W * 0.84);
     c.strokeStyle = 'rgba(27,34,38,0.55)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, H * 0.2); c.lineTo(W - x, H * 0.2); c.stroke();
     const rows: [string, string][] = [['PLACE', d.city.name], ['COUNTRY', d.city.country], ['REF', `R-${fileNumber(d.cityId, d.slot + 3)}`], ['SECTION', `${'ABCDEF'[d.slot % 6]}-${2 + (d.slot * 3) % 7}`], ['SOURCE', d.city.source], ['FEED', d.feedLabel]];
     rows.forEach(([k, v], i) => {
@@ -132,14 +143,14 @@ const PAINT: Record<Role, (c: Ctx, W: number, H: number, d: CompanionDraw, t: nu
       c.strokeStyle = 'rgba(27,34,38,0.18)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + fs * 1.5); c.lineTo(W - x, y + fs * 1.5); c.stroke();
     });
     c.strokeStyle = RED; c.lineWidth = 2; c.strokeRect(x, H * 0.9, W * 0.5, H * 0.065);
-    put(c, 'SAMPLE · NOT A RECORD', x + W * 0.03, H * 0.945, fs * 0.8, RED, W * 0.44, '600 ');
+    put(c, 'DEMO', x + W * 0.03, H * 0.945, fs * 0.8, RED, W * 0.44, '600 ');
     void t;
   },
   trend(c, W, H, d, t) {
     backing(c, W, H);
     const x = W * 0.08; const fs = Math.min(H * 0.075, W * 0.085); const ph = phaseOf(d.cityId, d.slot, 'trend');
     put(c, 'TREND', x, H * 0.12, fs * 1.15, INK, W * 0.84, '600 ');
-    put(c, 'SIMULATED · DEMO', x, H * 0.19, fs * 0.7, DIM, W * 0.84);
+    put(c, 'DEMO', x, H * 0.19, fs * 0.7, DIM, W * 0.84);
     const px = x; const pw = W - 2 * x; const y0 = H * 0.26; const y1 = H * 0.66;
     c.strokeStyle = 'rgba(233,240,242,0.14)'; c.lineWidth = 1;
     for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(px, y0 + ((y1 - y0) * i) / 4); c.lineTo(px + pw, y0 + ((y1 - y0) * i) / 4); c.stroke(); }
@@ -152,6 +163,129 @@ const PAINT: Record<Role, (c: Ctx, W: number, H: number, d: CompanionDraw, t: nu
   },
 };
 
+// ---------------------------------------------------------------- per-feed recipes: every signal / event here is simulated (the single DEMO badge says so)
+type RPaint = (c: Ctx, W: number, H: number, d: CompanionDraw, t: number, p: FeedParams) => void;
+const FAINT = 'rgba(233,240,242,0.14)';
+const FILL = (a: number) => `rgba(140,210,225,${a.toFixed(3)})`;
+const TAU_ = (x: number) => x * Math.PI * 2;
+/** Shared frame: heading + honest tag + DEMO box + thin rule + footer; returns the content box. */
+function frame(c: Ctx, W: number, H: number, title: string, _tag: string, foot: string) {
+  backing(c, W, H); const fs = Math.min(H * 0.1, W * 0.06); const x = W * 0.04;
+  head(c, title, '', x, H * 0.16, fs * 1.1, W * 0.74); demo(c, W, fs * 0.75);
+  c.strokeStyle = LINE; c.lineWidth = 1; c.beginPath(); c.moveTo(x, H * 0.21); c.lineTo(W - x, H * 0.21); c.stroke();
+  put(c, foot, x, H * 0.965, fs * 0.7, DIM, W * 0.92);
+  return { x, y: H * 0.27, w: W - 2 * x, h: H * 0.62, fs };
+}
+/** n unequal column ranges covering 0..1 (fine photo-node / data column rhythm). */
+const cuts = (seed: number, n: number) => {
+  const w = Array.from({ length: n }, (_, i) => 0.55 + unit(seed, i)); const s = w.reduce((a, b) => a + b, 0); let acc = 0;
+  return w.map((v): [number, number] => { const r: [number, number] = [acc / s, (acc + v) / s]; acc += v; return r; });
+};
+const vline = (c: Ctx, x: number, y0: number, y1: number, w: number) => { c.strokeStyle = 'rgba(255,255,255,0.85)'; c.lineWidth = w; c.beginPath(); c.moveTo(x, y0); c.lineTo(x, y1); c.stroke(); };
+
+const RECIPE_PAINT: Record<Exclude<Recipe, 'classic'>, readonly [RPaint, RPaint]> = {
+  // camera telemetry: unequal zone grid under a sweeping scan bar / drifting bracketed zones + counters
+  scan: [
+    (c, W, H, d, t, p) => {
+      const f = frame(c, W, H, 'CAMERA GRID', '', `${d.feedLabel} · ${d.city.name}`);
+      const cols = cuts(p.seed, 6 + Math.floor(p.a * 5)); const rows = 3 + Math.floor(p.b * 3); const tt = t + p.phase;
+      const sx = tri(tt / (5 + p.c * 4)); const flag = Math.floor(unit(p.seed, Math.floor(tt / 3.4) + 70) * cols.length * rows);
+      cols.forEach(([a0, a1], ci) => {
+        for (let r = 0; r < rows; r++) {
+          const lvl = noiseAt(p.seed + r * 17 + ci * 3, tt * 0.5) * 0.5 + Math.max(0, 1 - Math.abs((a0 + a1) / 2 - sx) * 5) * 0.5;
+          const x = f.x + a0 * f.w + 2; const w = (a1 - a0) * f.w - 4; const y = f.y + (r * f.h) / rows + 2; const h = f.h / rows - 4;
+          c.fillStyle = FILL(0.04 + 0.4 * lvl); c.fillRect(x, y, w, h); c.strokeStyle = FAINT; c.lineWidth = 1; c.strokeRect(x, y, w, h);
+          if (ci * rows + r === flag) { c.strokeStyle = RED; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y + h); c.lineTo(x + w, y + h); c.stroke(); }
+        }
+      });
+      vline(c, f.x + sx * f.w, f.y - 4, f.y + f.h + 4, 2);
+    },
+    (c, W, H, d, t, p) => {
+      const f = frame(c, W, H, 'ZONE TRACK', '', `${d.feedLabel} · ${d.city.name}`); const tt = t + p.phase; const bw = f.w * 0.64;
+      c.strokeStyle = FAINT; c.lineWidth = 1; c.strokeRect(f.x, f.y, bw, f.h);
+      for (let i = 0; i < 3; i++) {
+        const w = bw * (0.14 + 0.1 * unit(p.seed, i)); const h = f.h * (0.28 + 0.2 * unit(p.seed, i + 9));
+        const x = f.x + (bw - w) * (0.5 + 0.5 * Math.sin(TAU_(tt / (6 + i * 2.3) + unit(p.seed, i + 3))));
+        const y = f.y + (f.h - h) * (0.5 + 0.5 * Math.sin(TAU_(tt / (7 + i * 1.7) + unit(p.seed, i + 5))));
+        c.fillStyle = FILL(0.06); c.fillRect(x, y, w, h); brackets(c, x, y, w, h, Math.min(w, h) * 0.3); put(c, `ZN-${i + 1}`, x, y - 4, f.fs * 0.7, DIM, w);
+      }
+      const rx = f.x + f.w * 0.69; const lux = Math.round(40 + 55 * noiseAt(p.seed, tt * 0.4));
+      const rows: [string, string][] = [['FRAME', String(counterAt(tt, 1000 + Math.floor(p.a * 800), 1 / 25))], ['LUX', `${lux}`], ['MOTION', `${Math.round(100 * activityAt(p.seed, 1, tt))}`], ['ZONES', '3']];
+      const rh = f.h / rows.length; const ls = Math.min(f.fs * 0.75, rh * 0.3); const vs = Math.min(f.fs * 1.15, rh * 0.5); // row-local type: label + value always fit inside their own row
+      rows.forEach(([k, v], i) => { const y0 = f.y + i * rh; put(c, k, rx, y0 + ls, ls, DIM, f.w * 0.3); put(c, v, rx, y0 + ls + vs * 1.1, vs, INK, f.w * 0.3, '600 '); });
+    },
+  ],
+  // synthetic spectrum bars with peak hold / scrolling waterfall (generated, never recorded audio)
+  spectrum: [
+    (c, W, H, d, t, p) => {
+      const f = frame(c, W, H, 'SPECTRUM', '', `${d.feedLabel} · ${d.city.name}`); const n = 20 + Math.floor(p.a * 20); const tt = t + p.phase; const bw = f.w / n;
+      for (let k = 0; k < n; k++) {
+        const v = spectrumAt(p.seed, k, n, tt); let pk = v; for (let j = 1; j <= 8; j++) pk = Math.max(pk, spectrumAt(p.seed, k, n, tt - j * 0.12) - j * 0.012);
+        const x = f.x + k * bw + 1; const bwi = Math.max(1, bw - 2);
+        c.fillStyle = FILL(0.25 + 0.6 * v); c.fillRect(x, f.y + f.h - v * f.h, bwi, v * f.h);
+        c.fillStyle = INK; c.fillRect(x, f.y + f.h - pk * f.h - 2, bwi, 2);
+        if (v > 0.88) { c.fillStyle = RED; c.fillRect(x, f.y + f.h, bwi, 3); }
+      }
+      c.strokeStyle = FAINT; c.lineWidth = 1; c.beginPath(); c.moveTo(f.x, f.y + f.h); c.lineTo(f.x + f.w, f.y + f.h); c.stroke();
+    },
+    (c, W, H, d, t, p) => {
+      const f = frame(c, W, H, 'WATERFALL', '', `${d.feedLabel} · ${d.city.name}`); const cn = 30; const rn = 6 + Math.floor(p.b * 5); const step = 0.25; const tt = t + p.phase;
+      const off = (tt / step) % 1; const cw = f.w / cn; const rh = f.h / rn;
+      for (let j = 0; j <= cn; j++) for (let r = 0; r < rn; r++) {
+        const ts = (Math.floor(tt / step) - (cn - j)) * step; const v = Math.round(spectrumAt(p.seed + 3, r, rn, ts) * 3) / 3;
+        const x = f.x + (j - off) * cw; const x0 = Math.max(f.x, x); const x1 = Math.min(f.x + f.w, x + cw - 1); if (x1 <= x0) continue;
+        c.fillStyle = FILL(0.03 + 0.6 * v); c.fillRect(x0, f.y + r * rh + 1, x1 - x0, rh - 2);
+      }
+    },
+  ],
+  // movement count graph / uneven zone histogram with a sweeping highlight
+  activity: [
+    (c, W, H, d, t, p) => {
+      const f = frame(c, W, H, 'MOVEMENT COUNT', '', `${d.feedLabel} · ${d.city.name}`); const tt = t + p.phase; const gw = f.w * 0.72; const N = 56; const step = p.a > 0.5;
+      c.strokeStyle = FAINT; c.lineWidth = 1; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(f.x, f.y + (f.h * i) / 4); c.lineTo(f.x + gw, f.y + (f.h * i) / 4); c.stroke(); }
+      c.beginPath(); let py = 0; let ly = 0;
+      for (let i = 0; i <= N; i++) { const x = f.x + (i / N) * gw; const y = f.y + f.h - activityAt(p.seed, i / N, tt) * f.h; if (i === 0) c.moveTo(x, y); else { if (step) c.lineTo(x, py); c.lineTo(x, y); } py = y; ly = y; }
+      c.strokeStyle = CYAN; c.lineWidth = 2; c.stroke(); c.fillStyle = INK; c.fillRect(f.x + gw - 3, ly - 3, 6, 6);
+      put(c, 'COUNT / MIN', f.x + gw + 14, f.y + f.fs, f.fs * 0.75, DIM, f.w * 0.26);
+      put(c, String(Math.round(60 + 500 * activityAt(p.seed, 1, tt))), f.x + gw + 14, f.y + f.fs * 3.4, f.fs * 2.2, INK, f.w * 0.26, '600 ');
+    },
+    (c, W, H, d, t, p) => {
+      const f = frame(c, W, H, 'ACTIVITY BY ZONE', '', `${d.feedLabel} · ${d.city.name}`); const bins = cuts(p.seed + 2, 7 + Math.floor(p.c * 6)); const tt = t + p.phase; const sweep = tri(tt / 6);
+      let top = 0; let topV = 0; const vals = bins.map((_, i) => { const v = noiseAt(p.seed + i * 5, tt * 0.35) * 0.85 + 0.1; if (v > topV) { topV = v; top = i; } return v; });
+      bins.forEach(([a0, a1], i) => {
+        const x = f.x + a0 * f.w + 2; const w = (a1 - a0) * f.w - 4; const hh = vals[i] * f.h; const near = Math.max(0, 1 - Math.abs((a0 + a1) / 2 - sweep) * 6);
+        c.fillStyle = FILL(0.15 + 0.35 * vals[i] + 0.4 * near); c.fillRect(x, f.y + f.h - hh, w, hh);
+        if (i === top) { c.fillStyle = RED; c.fillRect(x, f.y + f.h, w, 3); }
+      });
+      vline(c, f.x + sweep * f.w, f.y, f.y + f.h, 1.5);
+    },
+  ],
+  // timestamped abstract event strips: scrolling lanes / rising ticker
+  events: [
+    (c, W, H, d, t, p) => {
+      const f = frame(c, W, H, 'EVENT STRIPS', '', `${d.feedLabel} · ${d.city.name}`); const now = t + p.phase + 12; const span = 12; const lw = f.w * 0.9; const lh = f.h / 4;
+      for (let l = 0; l < 4; l++) { c.strokeStyle = FAINT; c.lineWidth = 1; c.beginPath(); c.moveTo(f.x, f.y + (l + 1) * lh - 2); c.lineTo(f.x + lw, f.y + (l + 1) * lh - 2); c.stroke(); put(c, 'ABCD'[l], f.x + lw + 10, f.y + l * lh + lh * 0.6, f.fs, DIM, f.w * 0.08); }
+      for (const e of eventsBetween(p.seed, now - span, now)) {
+        const x0 = Math.max(0, (e.start - (now - span)) / span); const x1 = Math.min(1, (e.start + e.len - (now - span)) / span); const y = f.y + e.lane * lh;
+        c.fillStyle = FILL(0.45); c.fillRect(f.x + x0 * lw, y + lh * 0.2, (x1 - x0) * lw, lh * 0.5);
+        if (e.kind === 'GATE') { c.fillStyle = RED; c.fillRect(f.x + x0 * lw, y + lh * 0.7, (x1 - x0) * lw, 3); }
+      }
+      vline(c, f.x + lw, f.y - 2, f.y + f.h, 2); put(c, `NOW ${mmss(now)}`, f.x + lw - f.w * 0.2, f.y + f.h + f.fs, f.fs * 0.75, INK, f.w * 0.2);
+    },
+    (c, W, H, d, t, p) => {
+      const f = frame(c, W, H, 'EVENT LOG', '', `${d.feedLabel} · ${d.city.name}`); const now = t + p.phase + 12; const rn = 5; const rh = f.h / rn; const fr = (now / 2.2) % 1; const i1 = Math.floor(now / 2.2);
+      c.save(); c.beginPath(); c.rect(f.x - 2, f.y, f.w + 4, f.h); c.clip();
+      for (let r = 0; r < rn; r++) {
+        const i = i1 - (rn - 1 - r); if (i < 0) continue; const e = eventAt(p.seed, i); const y = f.y + (r - fr) * rh + rh;
+        put(c, `[${mmss(e.start)}] EVT-${1000 + ((i * 37 + Math.floor(p.a * 900)) % 9000)}`, f.x, y - rh * 0.3, f.fs * 0.95, r === rn - 1 ? INK : DIM, f.w * 0.62);
+        put(c, e.kind, f.x + f.w * 0.68, y - rh * 0.3, f.fs * 0.95, e.kind === 'GATE' ? RED : CYAN, f.w * 0.3);
+      }
+      c.restore();
+    },
+  ],
+};
+const PRIMARY: readonly Role[] = ['portrait', 'wave', 'paper'];
+
 /** Draws one companion into its fixed-size canvas (the panel's own aspect w x h in world units is preserved by scaling). */
 export function drawCompanion(cv: HTMLCanvasElement, role: Role, w: number, h: number, d: CompanionDraw) {
   if (cv.width !== CANVAS_W || cv.height !== CANVAS_H) { cv.width = CANVAS_W; cv.height = CANVAS_H; }
@@ -161,5 +295,7 @@ export function drawCompanion(cv: HTMLCanvasElement, role: Role, w: number, h: n
   c.setTransform(CANVAS_W / W, 0, 0, CANVAS_H / H, 0, 0);
   c.clearRect(0, 0, W, H);
   c.textBaseline = 'alphabetic';
-  PAINT[role](c, W, H, d, d.reduced ? REDUCED_T : d.time);
+  const t = d.reduced ? REDUCED_T : d.time; const p = feedParams(d.feedId, d.cityId, d.slot);
+  if (p.recipe === 'classic') PAINT[role](c, W, H, d, t);
+  else RECIPE_PAINT[p.recipe][PRIMARY.includes(role) ? 0 : 1](c, W, H, d, t, p);
 }

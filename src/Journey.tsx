@@ -1,6 +1,7 @@
 import { HeadTrackingSurfaces } from './journey/headTrackingSurface';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { JourneyController, frameDelta, isFloatStage, isGlobeStage, isHoldStage, isNeuralStage, yearAxis, type Stage } from './journey/controller';
+import { openingCity } from './journey/cityBag';
 import { RoutePlanner, seedFromSearch } from './journey/planner';
 import { FloatField3D } from './journey/FloatField3D';
 import { NeuralWorld, loadNeuralAssets, type NeuralAssets } from './journey/NeuralWorld';
@@ -16,7 +17,7 @@ import { TIME_A, anchorAt, focusRect, holdScale, legTime, neuralOutRect, poseAt,
 import { drawLocalField } from './journey/localField';
 import { ALL_FEEDS, YEARS, feedPosterUrl, feedVideoUrl } from './journey/feeds';
 import { familyFor } from './journey/companions';
-import { CityDecks, DEFAULT_CITY_ID, catalogIndices, cityFeedIds, stopFeeds, stopsFor } from './journey/cityContext';
+import { CityDecks, catalogIndices, cityFeedIds, stopsFor } from './journey/cityContext';
 import {
   computeCrop, easeInOut, fullViewRect, lerpCrop, lerpRect, videoBoxForCrop, type CropParams, type Rect,
 } from './journey/geometry';
@@ -42,8 +43,6 @@ const AVAILABLE_LAYOUT = createAvailableLayoutFactory({
 });
 /** Pool indices of a city's own feeds (its catalog). Empty for an unknown city. */
 const catalogOf = (cityId: string | null | undefined): number[] => catalogIndices(cityFeedIds(cityById(cityId ?? '')), ALL_IDS);
-/** The only feeds fetched at startup: the opening city's (Butlerville) nineteen real sources. Everything else attaches lazily. */
-const EAGER_IDS: ReadonlySet<string> = new Set(cityFeedIds(cityById(DEFAULT_CITY_ID)));
 const FULL_CROP: CropParams = { z: 1, cx: 0.5, cy: 0.5 };
 /** Vertical focal point shared by the globe, the mosaic pullback and the entry travel. */
 const FOCAL_Y = 0.45;
@@ -77,6 +76,9 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
   /** Candidate only: the requested capacity is not admitted. Input, hidden elapsed motion and playback are frozen (state retained). */
   suspended?: boolean;
 } = {}) {
+  const seed = useMemo(() => sessionSeed(), []);
+  const initialCity = useMemo(() => openingCity(CITIES.map(c => c.id), seed), [seed]);
+  const eagerIds = useMemo(() => new Set(cityFeedIds(cityById(initialCity))), [initialCity]);
   // The layout actually in use. Replaced only at a safe hold (see the commit effect); old-revision caches are never reused.
   const [committed, setCommitted] = useState({ factory: uniqueLayout, rev: layoutRevision });
   const committedRef = useRef(committed);
@@ -126,7 +128,7 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
   const placedCache = useRef(new Map<string, Placed[]>());
   const placedForRef = useRef<(cityId: string | null, d: { w: number; h: number }) => Placed[]>(() => []);
   placedForRef.current = (cityId, d) => {
-    const city = cityId ?? DEFAULT_CITY_ID;
+    const city = cityId ?? initialCity;
     const land = d.w >= d.h;
     const rv = committed.factory ? `#${committed.rev}` : '';
     const pk = `${city}${rv}|${d.w}x${d.h}`;
@@ -184,7 +186,7 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
     posterShown.current.add(i);
     const f = ALL_FEEDS[i];
     ensurePoster(i);
-    if (!EAGER_IDS.has(f.id)) { // the opening city's pane / poster are already in the markup
+    if (!eagerIds.has(f.id)) { // the opening city's pane / poster are already in the markup
       pane.style.backgroundImage = `url(${feedPosterUrl(f)})`; pane.style.backgroundSize = 'cover'; pane.style.backgroundPosition = 'center';
       v.poster = feedPosterUrl(f);
     }
@@ -225,8 +227,8 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
   const [yearIdx, setYearIdx] = useState(0);
   const [announce, setAnnounce] = useState('');
   /** The active city (semantic context) and the city whose mosaic is laid out right now (the destination while a city is entered). */
-  const [cityId, setCityId] = useState<string>(DEFAULT_CITY_ID);
-  const [viewCity, setViewCity] = useState<string>(DEFAULT_CITY_ID);
+  const [cityId, setCityId] = useState<string>(initialCity);
+  const [viewCity, setViewCity] = useState<string>(initialCity);
 
   const placed = useMemo<Placed[]>(
     () => placedForRef.current(viewCity, layoutDims),
@@ -240,7 +242,6 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
 
   layoutRef.current = layoutDims;
   // Varied, seeded route: which mode comes next and after how many camera holds is chosen at run time from recent history.
-  const seed = useMemo(() => sessionSeed(), []);
   const planner = useMemo(() => new RoutePlanner(seed), [seed]);
   // One finite deck PER CITY behind one selector: a NEW focused camera is unseen in the active city's current cycle.
   const deck = useMemo(() => new CityDecks(CITIES, seed), [seed]);
@@ -249,7 +250,7 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
       const c: JourneyController = new JourneyController({
         worldWidth: layoutDims.w * SCREENS, viewportWidth: layoutDims.w,
         cities: CITIES,
-        initialCity: DEFAULT_CITY_ID,
+        initialCity: initialCity,
         seed,
         deck,
         branchSource: planner,
@@ -262,7 +263,7 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
           const pool = cityFeedIds(cityById(c.state.cityId ?? ''));
           const start = from ?? pool[0] ?? null;
           const n = stopsFor(stops, pool.length);
-          return fieldRef.current ? planFloatRoute(start, n, visit, stopFeeds(pool, start, n - 1, deck.frontier([start], n - 1)), true) : 'wait';
+          return fieldRef.current ? planFloatRoute(start, n, visit, deck.sequence(start, n - 1), true) : 'wait';
         },
         // The authored neural scene is preloaded while idle. Until it is built the intent is refused (the current
         // hold stays visible); only a failed load drops the mode.
@@ -272,7 +273,7 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
           const pool = cityFeedIds(cityById(c.state.cityId ?? ''));
           const start = from ?? pool[0] ?? null;
           const n = stopsFor(stops, pool.length);
-          return w ? planNeuralRoute(start, n, visit, w.holds, stopFeeds(pool, start, n - 1, deck.frontier([start], n - 1)), true) : 'wait';
+          return w ? planNeuralRoute(start, n, visit, w.holds, deck.sequence(start, n - 1), true) : 'wait';
         },
         neuralLegScale: (a, b, base) => neuralRef.current?.legProfile(a, b).durationScale(base) ?? 1,
         cityStatus: (feedId) => attachCityRef.current(feedId),
@@ -369,10 +370,10 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
     setFocusedId(ctrl.state.focusedId);
     return ctrl.subscribe((s) => {
       setStage(s.stage);
-      setCityId(s.cityId ?? DEFAULT_CITY_ID);
+      setCityId(s.cityId ?? initialCity);
       // The layout follows the city the view is in: the destination from the moment a city is entered (the globe hides the
       // mosaic until then), the active city otherwise. Only the controller's committed `cityId` is the semantic context.
-      setViewCity((s.stage === 'turning' || s.stage === 'entering') && s.destId ? s.destId : s.cityId ?? DEFAULT_CITY_ID);
+      setViewCity((s.stage === 'turning' || s.stage === 'entering') && s.destId ? s.destId : s.cityId ?? initialCity);
       setSelectedId(s.selectedId);
       setFocusedId(s.focusedId);
       setDestId(s.destId);
@@ -1177,7 +1178,7 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
 
       {/* One persistent decoder + clip pane per feed; the selected pane is moved, never recreated. */}
       {ALL_FEEDS.map((f, i) => {
-        const core = EAGER_IDS.has(f.id);
+        const core = eagerIds.has(f.id);
         // No element carries a video source at startup (no autoplay, preload none): the opening city's posters are in the markup, every
         // other poster is requested lazily, and `attachCity` gives an element its source only once it is wanted live / incoming.
         return (

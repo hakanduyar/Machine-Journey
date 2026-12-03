@@ -425,7 +425,7 @@ export class FloatField3D {
             }
             drawCompanion(pl.cv, sp.role, sp.w, sp.h, {
               time: clockT, reduced: !!f.reduced, city: cityFacts(city), cityId: city, slot: pl.slot,
-              feedLabel: this.opts.labels[feedIdx] ?? '', portraitIdx: portraitIndex(city, pl.slot), portraits: im,
+              feedLabel: this.opts.labels[feedIdx] ?? '', feedId: this.opts.feedIds[feedIdx], portraitIdx: portraitIndex(city, pl.slot), portraits: im,
             });
             pl.tex!.needsUpdate = true; pl.key = key; pl.at = clockT;
           }

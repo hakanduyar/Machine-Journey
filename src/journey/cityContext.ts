@@ -87,6 +87,9 @@ export class CityDecks implements FeedSelector {
   frontier(exclude: readonly (string | null | undefined)[], count: number): string[] {
     return (this.cur ? this.deckOf(this.cur)?.frontier(exclude, count) : null) ?? [];
   }
+  sequence(from: string | null, count: number): string[] {
+    return (this.cur ? this.deckOf(this.cur)?.sequence(from, count) : null) ?? [];
+  }
   eligibleFor(cityId: string, exclude: readonly (string | null | undefined)[] = []): string[] { return this.deckOf(cityId)?.eligible(exclude) ?? []; }
   /** True while the city still has a feed unseen in its current cycle (a never-visited city always has). */
   hasUnseen(cityId: string): boolean {
