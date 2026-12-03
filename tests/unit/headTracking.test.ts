@@ -193,13 +193,17 @@ it('NYC cab uses its exact source and signal cutout while excluding the final ed
  expect(sampleHeadTracks(d,0)).toHaveLength(1);expect(sampleHeadTracks(d,8)).toHaveLength(1);expect(sampleHeadTracks(d,11)).toEqual([]);expect(sampleHeadTracks(d,11.4)).toEqual([]);
  const raw=JSON.parse(fs.readFileSync(`public/media/${id}/object-tracks.json`,'utf8'));expect(raw.sourceProvenance.policyCutoff.evidenceKind).toBe('POLICY_CUTOFF_NOT_NATIVE_MEASUREMENT');
 });
-it('NYC Pexels 16881143 SUV cabin square is source-bound to the reviewed 1-4s span only',()=>{
+it('NYC Pexels 16881143 SUV cabin square is source-bound to the reviewed 0-10s span only',()=>{
  const id='city-new-york-pexels-16881143',d=trackingFor(id)!;
  expect(crypto.createHash('sha256').update(fs.readFileSync(`public/media/${id}/loop.mp4`)).digest('hex')).toBe('e80aeeadc393148ac011faf0a400d35e4f5136a57a3c384d22595f71d51f1b3a');
  expect(d.videoSha256).toBe('e80aeeadc393148ac011faf0a400d35e4f5136a57a3c384d22595f71d51f1b3a');
- expect(d.tracks).toHaveLength(1);expect(d.tracks[0].marker).toBe('vehicle-square');expect(d.tracks[0].reviewedSpans).toEqual([{start:1,end:4,reviewRef:'R283_ROOT_REVIEW_APPROVED'}]);
- expect(sampleHeadTracks(d,0.5)).toEqual([]);expect(sampleHeadTracks(d,0.9)).toEqual([]);expect(sampleHeadTracks(d,4.1)).toEqual([]);expect(sampleHeadTracks(d,8)).toEqual([]);
- for(const t of [1,2.5,4]){const s=sampleHeadTracks(d,t);expect(s).toHaveLength(1);expect(s[0].cx).toBe(0.3828125);expect(s[0].cy).toBe(0.8458333333333333);}
+ expect(d.tracks).toHaveLength(1);expect(d.tracks[0].marker).toBe('vehicle-square');expect(d.tracks[0].reviewedSpans).toEqual([{start:0,end:1,reviewRef:'R289_ROOT_REVIEW_APPROVED_BOUNDED_EXTENSION_0_TO_10_SECONDS'},{start:1,end:4,reviewRef:'R283_ROOT_REVIEW_APPROVED'},{start:4,end:10,reviewRef:'R289_ROOT_REVIEW_APPROVED_BOUNDED_EXTENSION_0_TO_10_SECONDS'}]);
+ expect(d.annotationSha256).toBe('c9e947b5b633b3880d7329cb2aea2dec89d0bf6238848cb967bb3b8b14742394');
+ const raw=JSON.parse(fs.readFileSync(`public/media/${id}/object-tracks.json`,'utf8'));expect(raw.sourceProvenance.candidateSha256).toBe('9a63379e6beae76254117d656319ca7d27a86dab8e13f9db078d5041c83b41e0');expect(raw.sourceProvenance.coverageEndKind).toBe('CONSERVATIVE_REVIEW_SCOPE_NOT_MEASURED_DISAPPEARANCE_ONSET');expect(raw.reviewScope).toMatch(/NOT a measured disappearance/);expect(raw.runtimeImportApproved).toBeUndefined();
+ for(let n=0;n<252;n++)expect(sampleHeadTracks(d,n/24)).toHaveLength(n<=240?1:0);
+ for(const t of [10.01,10.1,10.4,10.5])expect(sampleHeadTracks(d,t)).toEqual([]);
+ expect(d.tracks[0].keyframes.find(key=>key.t===241/24)).toMatchObject({t:241/24,visible:false});
+ for(const t of [0,0.5,1,2.5,4,7,10]){const s=sampleHeadTracks(d,t);expect(s).toHaveLength(1);expect(s[0].cx).toBe(0.3828125);expect(s[0].cy).toBe(0.8458333333333333);}
 });
 it('G419 March09 keeps source-bound reviewed head interval and unknown boundary',()=>{
  const id='city-butlerville-event-88f4d0809693f54eeb25',d=trackingFor(id)!;
