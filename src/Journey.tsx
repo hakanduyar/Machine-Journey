@@ -20,13 +20,14 @@ import { CityDecks, DEFAULT_CITY_ID, catalogIndices, cityFeedIds, stopFeeds, sto
 import {
   computeCrop, easeInOut, fullViewRect, lerpCrop, lerpRect, videoBoxForCrop, type CropParams, type Rect,
 } from './journey/geometry';
-import { generateMosaic, tileCountFor, type Mosaic, type Tile } from './journey/layout';
+import type { Mosaic, Tile } from './journey/layout';
 import { IntentGate, keyDirection, type Dir } from './journey/intent';
 import { frameCount, isDecoded, trackFrames } from './journey/frames';
 import { PlaybackDriver, desiredPlayback, routeActive } from './journey/playback';
 import { centerTile, liveBudget, selectViewportFeeds, type FeedRect } from './journey/viewportFeeds';
 import { planLeg, reanchorTile } from './journey/route';
-import type { UniqueLayoutFactory } from './journey/uniqueCityLayout';
+import { availableTargetSlots, createAvailableLayoutFactory, type UniqueLayoutFactory } from './journey/uniqueCityLayout';
+import { ACTIVE_RECORDING_MANIFEST } from './journey/recordingManifest';
 import { trackingFor, drawHeadTracks } from './journey/headTracking';
 import { collageStatus, loadPosters, type PosterEntry } from './journey/posterGate';
 
@@ -34,6 +35,11 @@ const SCREENS = 3;
 /** Element / pool index space: every feed of every city (indices of ALL_FEEDS). A tile's `feedIndex` lives in it. */
 const ALL_IDS = ALL_FEEDS.map((f) => f.id);
 const gi = (feedId: string | null | undefined) => (feedId ? ALL_IDS.indexOf(feedId) : -1);
+const AVAILABLE_LAYOUT = createAvailableLayoutFactory({
+  candidatesFor: (id) => ACTIVE_RECORDING_MANIFEST.filter((c) => c.cityId === id),
+  feedIds: ALL_IDS,
+  ownedFeedIdsOf: (id) => cityFeedIds(cityById(id)),
+});
 /** Pool indices of a city's own feeds (its catalog). Empty for an unknown city. */
 const catalogOf = (cityId: string | null | undefined): number[] => catalogIndices(cityFeedIds(cityById(cityId ?? '')), ALL_IDS);
 /** The only feeds fetched at startup: the opening city's (Butlerville) nineteen real sources. Everything else attaches lazily. */
@@ -126,7 +132,6 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
     const pk = `${city}${rv}|${d.w}x${d.h}`;
     const hit = placedCache.current.get(pk);
     if (hit) return hit;
-    const cat = catalogOf(city);
     const mk = `${city}${rv}|${land ? 1 : 0}`;
     const uniqueLayout = committed.factory;
     let mosaic = mosaicCache.current.get(mk);
@@ -138,13 +143,11 @@ export function Journey({ uniqueLayout, layoutRevision = 0, suspended = false, o
       mosaicCache.current.set(mk, mosaic);
     }
     if (!mosaic) {
-      // Orientation-stable (regenerated only when the orientation flips) and deterministic per city: tile ids match across
-      // cities; only the binding of tiles to the city's finite catalog differs (reuse within the city is honest, not unique).
-      mosaic = generateMosaic({
-        width: d.w * SCREENS, height: d.h, feedCount: Math.max(1, cat.length),
-        tileCount: tileCountFor(d.w, d.h, SCREENS), seed: land ? 11 : 23,
-      });
-      mosaic = { ...mosaic, tiles: mosaic.tiles.map((t) => ({ ...t, feedIndex: cat[t.feedIndex] ?? cat[0] ?? 0 })) };
+      // Default (R349): one tile per AVAILABLE distinct reviewed recording of this city, at most the whole-world target. An underfilled
+      // city shows fewer real tiles; no feed is repeated, cropped twice or replaced by a placeholder. Nothing renderable = no tiles.
+      const a = AVAILABLE_LAYOUT(city, { width: d.w * SCREENS, height: d.h, seed: land ? 11 : 23, targetSlots: availableTargetSlots(d.w, d.h, SCREENS), viewportWidth: d.w });
+      if (!a) return [];
+      mosaic = a;
       mosaicCache.current.set(mk, mosaic);
     }
     const m = mosaic;
