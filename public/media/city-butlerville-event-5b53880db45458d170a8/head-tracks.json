@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "feedId": "city-butlerville-event-5b53880db45458d170a8",
+  "videoSha256": "dfc6a970d8779add0ec5228ffea61829d0d4b82a31f15c478bb8e125f32417de",
+  "annotationSha256": "67762876e324f5efa9b8dc769edf861a15c1556af7cd9ae141e092b1603b16e1",
+  "sourceWidth": 1280,
+  "sourceHeight": 720,
+  "duration": 25.5,
+  "maxGapSeconds": 0.26,
+  "method": "Manual anonymous head measurements at exact native0.25s samples; no detector or identity classification",
+  "reviewScope": "One anonymous gray-beanie red-top person from native frame146 through246 (6.083333333333333–10.25 seconds). Source-edge uncertainty before the interval and doorway-jamb uncertainty after it remain UNKNOWN, not absence. All other times including25–25.5-second dissolve are UNKNOWN. No whole-clip or all-people claim.",
+  "sourceProvenance": {
+    "candidateSha256": "4a38f952e045aa5984bd6297653e387d3881b5e4877e7c7438cb6fb07771d82c",
+    "reviewRef": "R390_ROOT_AND_R395_INDEPENDENT_APPROVED_BOUNDED_G326_HEAD",
+    "nativeFrameRate": "24/1",
+    "timeBase": "1/12288",
+    "nativeObservationCount": 18,
+    "firstNativeFrame": 146,
+    "lastNativeFrame": 246,
+    "firstNativePts": 74752,
+    "lastNativePts": 125952,
+    "uncertaintyPixels": 4,
+    "coverageBoundaryKind": "SOURCE_EDGE_AND_DOORWAY_UNCERTAINTY_NOT_PRESENCE_OR_ABSENCE",
+    "trailingHiddenKeyKind": "VISIBILITY_BOUNDARY_NOT_CROSSFADE"
+  },
+  "tracks": [
+    {
+      "id": "person-01",
+      "reviewedSpans": [
+        {
+          "start": 6.083333333333333,
+          "end": 10.25,
+          "reviewRef": "R390_ROOT_AND_R395_INDEPENDENT_APPROVED_BOUNDED_G326_HEAD"
+        }
+      ],
+      "keyframes": [
+        {
+          "t": 6.041666666666667,
+          "cx": 0.94296875,
+          "cy": 0.55,
+          "size": 0.16944444444444445,
+          "visible": false
+        },
+        {
+          "t": 6.083333333333333,
+          "cx": 0.94296875,
+          "cy": 0.55,
+          "size": 0.16944444444444445,
+          "visible": true
+        },
+        {
+          "t": 6.25,
+          "cx": 0.884375,
+          "cy": 0.5305555555555556,
+          "size": 0.16666666666666666,
+          "visible": true
+        },
+        {
+          "t": 6.5,
+          "cx": 0.8046875,
+          "cy": 0.4722222222222222,
+          "size": 0.16666666666666666,
+          "visible": true
+        },
+        {
+          "t": 6.75,
+          "cx": 0.72421875,
+          "cy": 0.4527777777777778,
+          "size": 0.15833333333333333,
+          "visible": true
+        },
+        {
+          "t": 7,
+          "cx": 0.6625,
+          "cy": 0.3972222222222222,
+          "size": 0.1388888888888889,
+          "visible": true
+        },
+        {
+          "t": 7.25,
+          "cx": 0.6,
+          "cy": 0.36666666666666664,
+          "size": 0.13333333333333333,
+          "visible": true
+        },
+        {
+          "t": 7.5,
+          "cx": 0.5328125,
+          "cy": 0.35833333333333334,
+          "size": 0.125,
+          "visible": true
+        },
+        {
+          "t": 7.75,
+          "cx": 0.475,
+          "cy": 0.3111111111111111,
+          "size": 0.11388888888888889,
+          "visible": true
+        },
+        {
+          "t": 8,
+          "cx": 0.459375,
+          "cy": 0.3,
+          "size": 0.10555555555555556,
+          "visible": true
+        },
+        {
+          "t": 8.25,
+          "cx": 0.453125,
+          "cy": 0.2916666666666667,
+          "size": 0.1,
+          "visible": true
+        },
+        {
+          "t": 8.5,
+          "cx": 0.4515625,
+          "cy": 0.28055555555555556,
+          "size": 0.09444444444444444,
+          "visible": true
+        },
+        {
+          "t": 8.75,
+          "cx": 0.4484375,
+          "cy": 0.28055555555555556,
+          "size": 0.09444444444444444,
+          "visible": true
+        },
+        {
+          "t": 9,
+          "cx": 0.446875,
+          "cy": 0.2777777777777778,
+          "size": 0.09444444444444444,
+          "visible": true
+        },
+        {
+          "t": 9.25,
+          "cx": 0.4375,
+          "cy": 0.2722222222222222,
+          "size": 0.08888888888888889,
+          "visible": true
+        },
+        {
+          "t": 9.5,
+          "cx": 0.42578125,
+          "cy": 0.2611111111111111,
+          "size": 0.08888888888888889,
+          "visible": true
+        },
+        {
+          "t": 9.75,
+          "cx": 0.42109375,
+          "cy": 0.2513888888888889,
+          "size": 0.08611111111111111,
+          "visible": true
+        },
+        {
+          "t": 10,
+          "cx": 0.4203125,
+          "cy": 0.25,
+          "size": 0.08333333333333333,
+          "visible": true
+        },
+        {
+          "t": 10.25,
+          "cx": 0.39453125,
+          "cy": 0.24861111111111112,
+          "size": 0.075,
+          "visible": true
+        },
+        {
+          "t": 10.291666666666666,
+          "cx": 0.39453125,
+          "cy": 0.24861111111111112,
+          "size": 0.075,
+          "visible": false
+        }
+      ]
+    }
+  ]
+}

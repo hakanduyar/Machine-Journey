@@ -304,3 +304,14 @@ it('upper stairwell source-bound continuation preserves reviewed gap on public r
  const d=trackingFor('city-butlerville-upper-stairwell')!;parseHeadTracking(d);expect(d.tracks).toHaveLength(2);expect(d.videoSha256).toBe(crypto.createHash('sha256').update(fs.readFileSync('public/media/city-butlerville-upper-stairwell/loop.mp4')).digest('hex'));
  const p={...d,tracks:[d.tracks[1]]};for(const t of [8.625,14.125,14.75,19.25,19.75])expect(sampleHeadTracks(p,t)).toHaveLength(1);for(const t of [8.5,14.126,14.5,14.749,19.751,19.875])expect(sampleHeadTracks(p,t)).toHaveLength(0);
 });
+it('G326 gray-beanie head preserves the reviewed source-edge and doorway interval',()=>{
+ const id='city-butlerville-event-5b53880db45458d170a8',d=trackingFor(id)!;
+ expect(d.videoSha256).toBe('dfc6a970d8779add0ec5228ffea61829d0d4b82a31f15c478bb8e125f32417de');
+ expect(crypto.createHash('sha256').update(fs.readFileSync(`public/media/${id}/loop.mp4`)).digest('hex')).toBe(d.videoSha256);
+ expect(d.tracks.map(t=>t.id)).toEqual(['person-01']);expect(d.tracks[0].marker).toBeUndefined();expect(d.occlusionPolygons).toBeUndefined();expect(d.tracks[0].timedOcclusionPolygons).toBeUndefined();
+ for(let n=0;n<612;n++)expect(sampleHeadTracks(d,n/24)).toHaveLength(n>=146&&n<=246?1:0);
+ for(const t of [146/24-.0001,10.2501,25,25.49,25.5])expect(sampleHeadTracks(d,t)).toEqual([]);
+ expect(d.tracks[0].keyframes.filter(k=>k.visible)).toHaveLength(18);
+ expect(d.tracks[0].keyframes.at(-1)).toMatchObject({t:247/24,visible:false});
+ const raw=JSON.parse(fs.readFileSync(`public/media/${id}/head-tracks.json`,'utf8'));expect(raw.sourceProvenance.candidateSha256).toBe('4a38f952e045aa5984bd6297653e387d3881b5e4877e7c7438cb6fb07771d82c');expect(raw.runtimeImportApproved).toBeUndefined();
+});
