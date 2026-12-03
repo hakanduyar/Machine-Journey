@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "feedId": "city-istanbul-canal",
+  "videoSha256": "a01c56d9ec8694a90365691584347881fc12658559f97a7414271e1a66023e70",
+  "annotationSha256": "73935d2182da3f3af3b7b79aa609a865bf429f0cc2cc53b5f1da1a7aa76b0826",
+  "sourceWidth": 1280,
+  "sourceHeight": 720,
+  "duration": 17.5,
+  "maxGapSeconds": 0.51,
+  "method": "Seven manually measured native-frame ferry cabin keys; quarter-second source/production overlay review. No detector or tracker runs.",
+  "reviewScope": "Root-reviewed compact visible upper ferry cabin 6–9s only. Before/after UNKNOWN; existing terminal crossfade excluded. No driver/person or hidden cabin inference. R315 fragmented draft is not merged.",
+  "tracks": [
+    {
+      "id": "object-01",
+      "marker": "vehicle-square",
+      "reviewedSpans": [
+        {
+          "start": 6,
+          "end": 9,
+          "reviewRef": "R318_ROOT_REVIEW_APPROVED_BOUNDED_FERRY_CABIN_6_TO_9"
+        }
+      ],
+      "keyframes": [
+        {
+          "t": 5.958333333333333,
+          "cx": 0.375,
+          "cy": 0.2916666666666667,
+          "size": 0.058333333333333334,
+          "visible": false
+        },
+        {
+          "t": 6,
+          "cx": 0.375,
+          "cy": 0.2916666666666667,
+          "size": 0.058333333333333334,
+          "visible": true
+        },
+        {
+          "t": 6.5,
+          "cx": 0.359375,
+          "cy": 0.2916666666666667,
+          "size": 0.058333333333333334,
+          "visible": true
+        },
+        {
+          "t": 7,
+          "cx": 0.33984375,
+          "cy": 0.29305555555555557,
+          "size": 0.058333333333333334,
+          "visible": true
+        },
+        {
+          "t": 7.5,
+          "cx": 0.3203125,
+          "cy": 0.2916666666666667,
+          "size": 0.058333333333333334,
+          "visible": true
+        },
+        {
+          "t": 8,
+          "cx": 0.30078125,
+          "cy": 0.28888888888888886,
+          "size": 0.058333333333333334,
+          "visible": true
+        },
+        {
+          "t": 8.5,
+          "cx": 0.28125,
+          "cy": 0.2861111111111111,
+          "size": 0.058333333333333334,
+          "visible": true
+        },
+        {
+          "t": 9,
+          "cx": 0.26953125,
+          "cy": 0.2916666666666667,
+          "size": 0.058333333333333334,
+          "visible": true
+        },
+        {
+          "t": 9.041666666666666,
+          "cx": 0.26953125,
+          "cy": 0.2916666666666667,
+          "size": 0.058333333333333334,
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "sourceProvenance": {
+    "candidateSha256": "161c726a263fb1b3753101e9b8b681cfbb5dba0cdf6accbfd896bd109338bec9",
+    "reviewRef": "R318_ROOT_REVIEW_APPROVED_BOUNDED_FERRY_CABIN_6_TO_9",
+    "nativeFrameRate": "24/1",
+    "sourceSampleCount": 13,
+    "measuredKeyCount": 7,
+    "firstNativeFrame": 144,
+    "lastNativeFrame": 216,
+    "firstNativePts": 73728,
+    "lastNativePts": 110592,
+    "timeBase": "1/12288",
+    "coverageEndKind": "CONSERVATIVE_REVIEW_SCOPE_NOT_DISAPPEARANCE",
+    "excludedDraft": "R315 fragmented candidate not imported"
+  }
+}
