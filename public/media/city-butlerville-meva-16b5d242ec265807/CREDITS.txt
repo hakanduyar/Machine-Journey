@@ -1,0 +1,8 @@
+MEVA dataset by Kitware Inc. and IARPA.
+Source: https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-11/16/2018-03-11.16-20-00.16-25-00.bus.G509.r13.avi
+License: Creative Commons Attribution 4.0 International https://creativecommons.org/licenses/by/4.0/
+Primary license: https://raw.githubusercontent.com/Kitware/MEVID/main/MEVA-data-license.txt
+Collection site: Muscatatuck Urban Training Center, Butlerville, Indiana. Exact camera coordinates unverified.
+Camera G509 exterior placement in March; official metadata identifies a later indoor placement in May. This excerpt uses March footage only.
+Modifications: excerpt native frames2250–3149 inclusive (frame-index elapsed75–105 seconds exclusive end; actual source PTS75.0666666667–105.0666666667 exclusive end, last frame PTS105.0333333333), resize1920x1072 to960x536 preserving aspect, H264 encode, silent playback. Native30fps;900frames;30seconds. Natural forward hard wrap, no reversal, blending, generated frames or stabilization.
+Archived footage, not live. No head tracking or identity claim. Source SHA256:16b5d242ec26580733600d5af5bdbf62edee5b2c19c2c44b71bec85cfd56b591.
