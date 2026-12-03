@@ -24,7 +24,7 @@ describe('recordingManifest (legacy and reviewed imported views)', () => {
   });
 
   it('owns exactly the feeds each city owns (CITIES), all playable in ALL_FEEDS', () => {
-    expect(ACTIVE_RECORDING_COUNTS).toEqual({ physicalViews: 82, recordings: 95, eventRecordings: 13 });
+    expect(ACTIVE_RECORDING_COUNTS).toEqual({ physicalViews: 83, recordings: 96, eventRecordings: 13 });
     const ids = new Set(ALL_FEEDS.map((f) => f.id));
     for (const city of CITIES) {
       const got = manifestCandidatesFor(city.id).map((c) => c.feedId).sort();
@@ -125,7 +125,7 @@ describe('recordingManifest (legacy and reviewed imported views)', () => {
 
   it('Paris arc views: explicit views/refs, original rendition URL+hash kept apart from loop/poster hashes, old aliases intact', () => {
     const paris = manifestCandidatesFor('paris');
-    expect(paris).toHaveLength(9);
+    expect(paris).toHaveLength(10);
     const want = {
       'city-paris-arc-4025': ['paris-arc-rooftop-wide-day', 'visual-r51-paris-arc-4025', 'https://assets.mixkit.co/videos/4025/4025-720.mp4', 'e4de0ad954122fe33d03d5c7eb17d40fbeb91518169ecd990f405da6627e7521', '65388550010aac6c6bd120f8adb0de80a99309e7d827bb5a00d7c0f9df3a9035'],
       'city-paris-arc-4179': ['paris-arc-ground-oblique-night', 'visual-r51-paris-arc-4179', 'https://assets.mixkit.co/videos/4179/4179-720.mp4', 'ecd42351165e745700a6b2c15324a28f5b95921088e5bfa5e30b5a415dd5ba28', 'bfb23e12f6f11555341849774b05985da6cd629a9cab8e58610c3c5d632eafea'],
