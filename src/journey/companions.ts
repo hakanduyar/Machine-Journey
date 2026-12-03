@@ -99,8 +99,50 @@ export const transcriptReveal = (t: number) => Math.min(1, (((t % CADENCE.transc
 export const statusStep = (t: number) => Math.floor(Math.max(0, t) / CADENCE.status);
 export const counterAt = (t: number, base: number, every: number = CADENCE.counter) => base + Math.floor(Math.max(0, t) / every);
 
-/** Seconds between redraws of a role's canvas (0 = static: drawn once per content change). */
-export const redrawEvery = (role: Role, reduced: boolean): number => {
-  if (reduced || role === 'portrait' || role === 'paper') return 0; // static cards redraw only when their content key changes
+// ---------------------------------------------------------------- per-feed recipes (deterministic, all SIMULATED / FICTIONAL)
+
+/** 'classic' keeps the family's own cards (portrait + dossier, wave + transcript, paper + trend); the others re-lay the pair out. */
+export const RECIPES = ['classic', 'scan', 'spectrum', 'activity', 'events'] as const;
+export type Recipe = (typeof RECIPES)[number];
+const mix = (h: number) => { h = Math.imul(h ^ (h >>> 16), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); return (h ^ (h >>> 16)) >>> 0; };
+/** Deterministic 0..1 value of (seed, i). */
+export const unit = (seed: number, i: number) => mix((seed + Math.imul(i | 0, 0x9e3779b1)) >>> 0) / 4294967296;
+/** Smooth 1-D value noise in 0..1 (continuous in x, no loop). */
+export function noiseAt(seed: number, x: number): number {
+  const i = Math.floor(x); const f = sstep(x - i);
+  return unit(seed, i) * (1 - f) + unit(seed, i + 1) * f;
+}
+export interface FeedParams { recipe: Recipe; seed: number; a: number; b: number; c: number; phase: number }
+/** Stable parameters + recipe of a feed from its stable identity `feedId` (display labels are generic and repeat, so never seed from them)
+ * plus the city. Both cards of a stop share it. Falls back to city/slot only when no identity is given. */
+export function feedParams(feedId: string | undefined, cityId?: string | null, slot = 0): FeedParams {
+  const h = mix(hash(feedId ? `${feedId}|${cityId ?? ''}` : `${cityId}|${slot}`));
+  return { recipe: RECIPES[h % RECIPES.length], seed: mix(h + 1), a: unit(h, 1), b: unit(h, 2), c: unit(h, 3), phase: unit(h, 4) * 20 };
+}
+/** Synthetic spectrum band k of n (0..1) at time t: slow band motion, low bands stronger, a slow swell. Never audio. */
+export const spectrumAt = (seed: number, k: number, n: number, t: number) =>
+  Math.min(1, Math.max(0.03, noiseAt(seed + k * 31, t * (0.7 + 0.5 * unit(seed, k)) + k) * (1.05 - 0.6 * (k / n)) * (0.75 + 0.25 * Math.sin((TAU * t) / 5.7))));
+/** Simulated movement-count rate in 0..1 at window position x (0..1, newest at 1) and time t; the window scrolls. */
+export const activityAt = (seed: number, x: number, t: number) => noiseAt(seed, x * 7 + t * 0.9) * 0.8 + 0.2 * noiseAt(seed + 5, x * 23 + t * 2.1);
+export const EVENT_KINDS: readonly string[] = ['MOTION', 'ENTRY', 'IDLE', 'GATE', 'SCENE'];
+export interface SimEvent { n: number; start: number; len: number; lane: number; kind: string }
+/** i-th abstract event of a feed (start times strictly increase). */
+export function eventAt(seed: number, i: number): SimEvent {
+  return { n: i, start: i * 2.2 + unit(seed, i) * 1.4, len: 0.8 + unit(seed, i + 500) * 3.2, lane: Math.floor(unit(seed, i + 900) * 4), kind: EVENT_KINDS[Math.floor(unit(seed, i + 1300) * EVENT_KINDS.length)] };
+}
+/** Events whose span intersects [t0, t1]. */
+export function eventsBetween(seed: number, t0: number, t1: number): SimEvent[] {
+  const out: SimEvent[] = []; const i0 = Math.max(0, Math.floor((t0 - 4.2) / 2.2)); const i1 = Math.max(0, Math.ceil(t1 / 2.2));
+  for (let i = i0; i <= i1; i++) { const e = eventAt(seed, i); if (e.start <= t1 && e.start + e.len >= t0) out.push(e); }
+  return out;
+}
+
+/** Seconds between redraws of a role's canvas (0 = static: drawn once per content change). With `recipe` unknown the
+ * formerly static cards (portrait / paper) may be re-laid out as animated recipe panels, so they keep a calm cadence. */
+export const redrawEvery = (role: Role, reduced: boolean, recipe?: Recipe): number => {
+  if (reduced) return 0;
+  if (recipe === 'classic' && role === 'paper') return 0; // the classic paper form stays static (redrawn only on content change)
+  if (role === 'portrait' || (recipe === undefined && role === 'paper')) return 1 / 12; // abstract profile scans continuously
+  if (recipe === 'scan' || recipe === 'spectrum') return 1 / 15;
   return role === 'wave' ? 1 / 15 : role === 'trend' ? 1 / 12 : 1 / 8;
 };

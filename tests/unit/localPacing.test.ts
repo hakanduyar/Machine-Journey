@@ -14,4 +14,18 @@ describe('local half of globe travel', () => {
     }
     expect(globeLegTime(0)).toBe(0); expect(globeLegTime(10)).toBe(1);
   });
+  it('spatial retreat speed is ~6x the midpoint speed at the pane and joins the normal pace smoothly (exit fast -> normal, entry reverse)', () => {
+    const h = 1e-6; // spatial ease advanced per unit of the shared clock: forward = exit direction from the pane
+    const speed = (t: number) => (legEase(advanceGlobeLeg(t, h)) - legEase(advanceGlobeLeg(t, -h))) / (2 * h);
+    const pane = (legEase(advanceGlobeLeg(0, h)) - 0) / h; const mid = speed(0.5);
+    expect(mid).toBeCloseTo(1.325, 2);               // existing normal pace at the midpoint
+    expect(pane / mid).toBeGreaterThan(5.8); expect(pane / mid).toBeLessThan(6.2);
+    const xs = [0.001, 0.05, 0.1, 0.2, 0.3, 0.4, 0.45, 0.49, 0.499];
+    for (let i = 1; i < xs.length; i++) expect(speed(xs[i])).toBeLessThan(speed(xs[i - 1]) + 1e-6); // monotone deceleration towards the midpoint
+    expect(Math.abs(speed(0.5 - 1e-3) - speed(0.5 + 1e-3))).toBeLessThan(2e-3);   // first derivative of position continuous
+    const slope = (t: number) => (speed(t + 1e-3) - speed(t - 1e-3)) / 2e-3;      // acceleration vanishes on both sides of the join
+    expect(Math.abs(slope(0.4995))).toBeLessThan(0.1); expect(Math.abs(slope(0.5005))).toBeLessThan(0.1);
+    expect(globeLegClock(0.5)).toBeCloseTo(LOCAL_CLOCK_END, 12); expect(advanceGlobeLeg(0.5, 0.2)).toBeCloseTo(0.7, 12);
+    expect(advanceGlobeLeg(advanceGlobeLeg(0.5, -0.01), 0.01)).toBeCloseTo(0.5, 9); // reversible through the midpoint
+  });
 });

@@ -34,10 +34,11 @@ export const legEase = (t: number) => {
 
 /** Local half pacing: preserve global T>=.5 exactly; traverse local spatial ease faster towards the pane.
  * Clock is an analytic integral in spatial legEase units, so reversing dt retraces the exact same curve.
- * Desired local spatial velocity rises from midpoint1.325 to pane3.3125, cancelling the old terminal ease-out.
+ * Spatial speed du/dclock = LOCAL_RATE (1 + GAIN^2 (1-2u)^2): LOCAL_RATE at the midpoint (= the global T>=.5 pace, slope 0
+ * there, so the join is C1) rising to 6x at the pane. Exit therefore starts very fast and decelerates to normal; entry is the reverse.
  */
 const LOCAL_RATE = 1.325;
-const LOCAL_GAIN = Math.sqrt(1.5);
+const LOCAL_GAIN = Math.sqrt(5); // spatial speed at the pane = (1 + GAIN^2) = 6x the midpoint speed, zero slope at the midpoint
 export const LOCAL_CLOCK_END = Math.atan(LOCAL_GAIN) / (2 * LOCAL_GAIN * LOCAL_RATE);
 export function globeLegClock(T: number): number {
   const t = clamp(T, 0, 1);
