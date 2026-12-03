@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "feedId": "city-tokyo",
   "videoSha256": "665edf964a5fa48500e3a67d2bffc33b7205650863b52fe2d5e465db55989890",
-  "annotationSha256": "a28c8f3d5a4ad68087d43b6368326dc8a71b40c9cb13865f1052fdd677eeb822",
+  "annotationSha256": "11b0b86b81152dc4b866b241e5c3af271b27b979d199c85242aa79753b68d528",
   "sourceWidth": 1280,
   "sourceHeight": 720,
   "duration": 21.084,
   "maxGapSeconds": 0.51,
-  "method": "Nine manually read native-frame head-centered keys at quarter-second steps; production-renderer overlay review. No detector or tracker runs.",
-  "reviewScope": "Root-reviewed single anonymous head track0.5–2.5s only. Small approximately9pixel head with3pixel manual uncertainty. All other times, all other people and the final tail-head crossfade remain UNKNOWN; no identity inference or whole-clip claim.",
+  "method": "Approved original nine visible keys preserved exactly;16 manually measured native extension keys, no detector/tracker",
+  "reviewScope": "Reviewed one anonymous person0.5–6.5s only; original nine keys exact. Extension2.5–6.5 root visual and R336 independent PASS. After6.5 UNKNOWN near topframe edge, not measured disappearance. Hidden key157/24 is a visibility boundary, NOT a crossfade. Smallhead3pxuncertainty; not allpeople/fullclip coverage.",
   "tracks": [
     {
       "id": "person-01",
@@ -17,6 +17,11 @@
           "start": 0.5,
           "end": 2.5,
           "reviewRef": "R330_ROOT_REVIEW_APPROVED_BOUNDED_TOKYO_HEAD_0_5_TO_2_5"
+        },
+        {
+          "start": 2.5,
+          "end": 6.5,
+          "reviewRef": "R335_ROOT_AND_R336_INDEPENDENT_APPROVED_TOKYO_EXTENSION_TO_6_5"
         }
       ],
       "keyframes": [
@@ -91,9 +96,121 @@
           "visible": true
         },
         {
-          "t": 2.5416666666666665,
-          "cx": 0.14453125,
-          "cy": 0.27291666666666664,
+          "t": 2.75,
+          "cx": 0.13984375,
+          "cy": 0.2569444444444444,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 3,
+          "cx": 0.1390625,
+          "cy": 0.24583333333333332,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 3.25,
+          "cx": 0.1375,
+          "cy": 0.23055555555555557,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 3.5,
+          "cx": 0.136328125,
+          "cy": 0.22083333333333333,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 3.75,
+          "cx": 0.13359375,
+          "cy": 0.20416666666666666,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 4,
+          "cx": 0.1328125,
+          "cy": 0.18888888888888888,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 4.25,
+          "cx": 0.131640625,
+          "cy": 0.175,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 4.5,
+          "cx": 0.1296875,
+          "cy": 0.15555555555555556,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 4.75,
+          "cx": 0.128125,
+          "cy": 0.14027777777777778,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 5,
+          "cx": 0.1265625,
+          "cy": 0.12222222222222222,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 5.25,
+          "cx": 0.12578125,
+          "cy": 0.10833333333333334,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 5.5,
+          "cx": 0.125,
+          "cy": 0.09166666666666666,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 5.75,
+          "cx": 0.12578125,
+          "cy": 0.075,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 6,
+          "cx": 0.128125,
+          "cy": 0.05694444444444444,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 6.25,
+          "cx": 0.1296875,
+          "cy": 0.04027777777777778,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 6.5,
+          "cx": 0.1328125,
+          "cy": 0.020833333333333332,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 6.541666666666667,
+          "cx": 0.1328125,
+          "cy": 0.020833333333333332,
           "size": 0.016666666666666666,
           "visible": false
         }
@@ -101,16 +218,35 @@
     }
   ],
   "sourceProvenance": {
-    "candidateSha256": "204790f7c75a0d1afb68fee5f0d84136d8b2427275bc2ec1a8bf3c7a4e7d43db",
-    "reviewRef": "R330_ROOT_REVIEW_APPROVED_BOUNDED_TOKYO_HEAD_0_5_TO_2_5",
+    "candidateSha256": "5e19a3510a77a615d6a94162de27baf09f878bc7328408ff2d554c350ba3c0e7",
+    "reviewRef": "R335_ROOT_AND_R336_INDEPENDENT_APPROVED_TOKYO_EXTENSION_TO_6_5",
+    "previousApprovedCandidateSha256": "204790f7c75a0d1afb68fee5f0d84136d8b2427275bc2ec1a8bf3c7a4e7d43db",
+    "previousAnnotationFileSha256": "482f504cd50fd4a689c7aa0de5f29ad1cf7b5a9445272bc8e7ad8502df84a289",
+    "previousAnnotationSha256": "a28c8f3d5a4ad68087d43b6368326dc8a71b40c9cb13865f1052fdd677eeb822",
     "nativeFrameRate": "24/1",
-    "nativeObservationCount": 9,
+    "nativeObservationCount": 25,
+    "originalObservationCount": 9,
+    "extensionObservationCount": 16,
     "firstNativeFrame": 12,
-    "lastNativeFrame": 60,
-    "timeBase": "1/12288",
+    "lastNativeFrame": 156,
     "firstNativePts": 6144,
-    "lastNativePts": 30720,
+    "lastNativePts": 79872,
+    "timeBase": "1/12288",
     "uncertaintyPixels": 3,
-    "coverageBoundaryKind": "BOUNDED_REVIEW_SCOPE_NOT_PRESENCE_OR_ABSENCE"
+    "coverageBoundaryKind": "BOUNDED_REVIEW_SCOPE_NOT_PRESENCE_OR_ABSENCE",
+    "trailingHiddenKeyKind": "VISIBILITY_BOUNDARY_NOT_CROSSFADE",
+    "originalNativeProvenance": {
+      "candidateSha256": "204790f7c75a0d1afb68fee5f0d84136d8b2427275bc2ec1a8bf3c7a4e7d43db",
+      "reviewRef": "R330_ROOT_REVIEW_APPROVED_BOUNDED_TOKYO_HEAD_0_5_TO_2_5",
+      "nativeFrameRate": "24/1",
+      "nativeObservationCount": 9,
+      "firstNativeFrame": 12,
+      "lastNativeFrame": 60,
+      "timeBase": "1/12288",
+      "firstNativePts": 6144,
+      "lastNativePts": 30720,
+      "uncertaintyPixels": 3,
+      "coverageBoundaryKind": "BOUNDED_REVIEW_SCOPE_NOT_PRESENCE_OR_ABSENCE"
+    }
   }
 }

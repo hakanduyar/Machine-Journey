@@ -6,18 +6,23 @@ import {computeCrop} from '../../src/journey/geometry';
 const fixture=(keys:HeadTracking['tracks'][number]['keyframes']):HeadTracking=>({...PILOT_TRACKING,tracks:[{id:'fixture',keyframes:keys}]});
 const k=(t:number,visible=true)=>({t,cx:.5,cy:.4,size:.1,visible});
 
-it('Tokyo has one anonymous source-bound head only in the reviewed half-second to 2.5s interval',()=>{
+it('Tokyo preserves its original anonymous head keys and extends only to reviewed 6.5s',()=>{
  const id='city-tokyo',d=trackingFor(id)!;
  expect(d.videoSha256).toBe(crypto.createHash('sha256').update(fs.readFileSync(`public/media/${id}/loop.mp4`)).digest('hex'));
  expect(d.tracks).toHaveLength(1);const tr=d.tracks[0];expect(tr.id).toBe('person-01');expect(tr.marker).toBeUndefined();
- expect(tr.reviewedSpans).toEqual([{start:.5,end:2.5,reviewRef:'R330_ROOT_REVIEW_APPROVED_BOUNDED_TOKYO_HEAD_0_5_TO_2_5'}]);
- expect(tr.keyframes.filter(k=>k.visible).map(k=>k.t)).toEqual([.5,.75,1,1.25,1.5,1.75,2,2.25,2.5]);
- for(const t of [0,.499,2.501,5,20,21.084])expect(sampleHeadTracks(d,t)).toEqual([]);
- for(const t of [.5,.75,1.25,1.5,2,2.5]){const keys=sampleHeadTracks(d,t);expect(keys).toHaveLength(1);expect(keys[0].size).toBe(12/720);expect(keys[0].marker).toBeUndefined();}
+ expect(tr.reviewedSpans).toEqual([{start:.5,end:2.5,reviewRef:'R330_ROOT_REVIEW_APPROVED_BOUNDED_TOKYO_HEAD_0_5_TO_2_5'},{start:2.5,end:6.5,reviewRef:'R335_ROOT_AND_R336_INDEPENDENT_APPROVED_TOKYO_EXTENSION_TO_6_5'}]);
+ expect(tr.keyframes.filter(k=>k.visible).map(k=>k.t)).toEqual(Array.from({length:25},(_,i)=>.5+i*.25));
+ for(const t of [0,.499,6.501,157/24,20,21.084])expect(sampleHeadTracks(d,t)).toEqual([]);
+ for(const t of [.5,.75,1.25,1.5,2,2.5,2.625,4,6,6.5]){const keys=sampleHeadTracks(d,t);expect(keys).toHaveLength(1);expect(keys[0].size).toBe(12/720);expect(keys[0].marker).toBeUndefined();}
+ expect(sampleHeadTracks(d,6.5)[0]).toMatchObject({cx:170/1280,cy:15/720});
+ expect(tr.keyframes.at(-1)).toMatchObject({t:157/24,visible:false});
  expect([1.25,1.5,1.75,2,2.25].map(t=>sampleHeadTracks(d,t)[0].cy)).toEqual([232,224,217.5,209.5,202.5].map(y=>y/720));
  expect(d.occlusionPolygons).toBeUndefined();expect(tr.timedOcclusionPolygons).toBeUndefined();
  const raw=JSON.parse(fs.readFileSync(`public/media/${id}/head-tracks.json`,'utf8'));
- expect(raw.sourceProvenance.candidateSha256).toBe('204790f7c75a0d1afb68fee5f0d84136d8b2427275bc2ec1a8bf3c7a4e7d43db');
+ expect(raw.sourceProvenance.candidateSha256).toBe('5e19a3510a77a615d6a94162de27baf09f878bc7328408ff2d554c350ba3c0e7');
+ expect(raw.sourceProvenance.previousApprovedCandidateSha256).toBe('204790f7c75a0d1afb68fee5f0d84136d8b2427275bc2ec1a8bf3c7a4e7d43db');
+ expect(raw.sourceProvenance.originalNativeProvenance.nativeObservationCount).toBe(9);
+ expect(raw.sourceProvenance).toMatchObject({nativeObservationCount:25,lastNativeFrame:156,lastNativePts:79872,trailingHiddenKeyKind:'VISIBILITY_BOUNDARY_NOT_CROSSFADE'});
  expect(raw.sourceProvenance.uncertaintyPixels).toBe(3);
 });
 
