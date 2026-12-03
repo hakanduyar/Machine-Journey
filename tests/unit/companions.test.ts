@@ -141,7 +141,7 @@ describe('per-feed presentation recipes', () => {
       const a = record(role, byRecipe(r), 3); sigs.add(a);
       expect(record(role, byRecipe(r), 3)).toBe(a);                         // deterministic
       expect(record(role, byRecipe(r), 3.7)).not.toBe(a);                   // time-dependent (also for the formerly static portrait / paper roles)
-      expect(a.match(/DEMO/g)).toHaveLength(1); expect(a).not.toMatch(/drawImage|SUBJECT|SIMULATED|SYNTHETIC|NOT (A |RECORDED )?(AUDIO|PERSON|RECORD)/); // one discreet DEMO marker, no repeated disclaimers, no photo / identity
+      expect(a.match(/DEMO/g)).toHaveLength(1); expect(a.replace('SIMULATED SIGNAL · PARIS', '')).not.toMatch(/drawImage|SUBJECT|SIMULATED|SYNTHETIC|NOT (A |RECORDED )?(AUDIO|PERSON|RECORD)/); // one discreet DEMO marker, no repeated disclaimers, no photo / identity
       expect(record(role, byRecipe(r), 3, true)).toBe(record(role, byRecipe(r), 77, true)); // reduced: frozen
     }
     expect(sigs.size).toBe(4 * 2); // primary / secondary x four recipes: eight distinct layouts (the six roles collapse onto two per recipe)
@@ -149,6 +149,7 @@ describe('per-feed presentation recipes', () => {
     expect(record('portrait', byRecipe('classic'), 8)).not.toBe(prof); expect(prof).toContain('PROFILE'); expect(prof.match(/DEMO/g)).toHaveLength(1);
     expect(prof).not.toMatch(/SUBJECT|drawImage|SYNTHETIC|NOT A PERSON/); expect(record('portrait', byRecipe('classic'), 3, true)).toBe(record('portrait', byRecipe('classic'), 50, true));
     const other = labels.find((l) => feedParams(l, 'paris').recipe === 'classic' && l !== byRecipe('classic'))!; expect(record('portrait', other, 3)).not.toBe(prof); // seeded per feed
+    expect(record('portrait', byRecipe('spectrum'), 3)).toContain('SIMULATED SIGNAL · PARIS');
     expect(record('wave', byRecipe('spectrum'), 3)).not.toContain('SIGNAL LOST'); // not the old waveform card
   });
 });
