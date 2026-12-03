@@ -218,7 +218,7 @@ const RECIPE_PAINT: Record<Exclude<Recipe, 'classic'>, readonly [RPaint, RPaint]
   // synthetic spectrum bars with peak hold / scrolling waterfall (generated, never recorded audio)
   spectrum: [
     (c, W, H, d, t, p) => {
-      const f = frame(c, W, H, 'SPECTRUM', '', `SIMULATED SIGNAL · ${d.city.name}`); const n = 20 + Math.floor(p.a * 20); const tt = t + p.phase; const bw = f.w / n;
+      const f = frame(c, W, H, 'SPECTRUM', '', `SIGNAL · ${d.city.name}`); const n = 20 + Math.floor(p.a * 20); const tt = t + p.phase; const bw = f.w / n;
       for (let k = 0; k < n; k++) {
         const v = spectrumAt(p.seed, k, n, tt); let pk = v; for (let j = 1; j <= 8; j++) pk = Math.max(pk, spectrumAt(p.seed, k, n, tt - j * 0.12) - j * 0.012);
         const x = f.x + k * bw + 1; const bwi = Math.max(1, bw - 2);
