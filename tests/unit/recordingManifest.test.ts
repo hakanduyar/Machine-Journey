@@ -24,7 +24,7 @@ describe('recordingManifest (legacy and reviewed imported views)', () => {
   });
 
   it('owns exactly the feeds each city owns (CITIES), all playable in ALL_FEEDS', () => {
-    expect(ACTIVE_RECORDING_COUNTS).toEqual({ physicalViews: 81, recordings: 94, eventRecordings: 13 });
+    expect(ACTIVE_RECORDING_COUNTS).toEqual({ physicalViews: 82, recordings: 95, eventRecordings: 13 });
     const ids = new Set(ALL_FEEDS.map((f) => f.id));
     for (const city of CITIES) {
       const got = manifestCandidatesFor(city.id).map((c) => c.feedId).sort();
@@ -338,4 +338,19 @@ it('data adapter preserves legacy identity and rejects conflicting or missing re
  for(const row of importedRows){const c=RECORDING_MANIFEST.find(c=>c.feedId===row.feedId)!;expect(c.reviewedView).toEqual({viewId:row.reviewedViewId,reviewRef:row.reviewRef});expect(c.originalSha256).toBe(row.originalSha256);expect(row.originalSha256).not.toBe(row.loopSha256);expect(row.creditsSha256).toMatch(/^[a-f0-9]{64}$/);}
 });
 
-
+it('admits one reviewed Brooklyn timelapse as one physical view and original',()=>{
+ const source='https://archive.org/details/NycTrafficTimeLapse2';
+ const matches=RECORDING_MANIFEST.filter(r=>r.provenance.sourceUrl===source);
+ expect(matches).toHaveLength(1);
+ expect(matches[0].feedId).toBe('city-new-york-ia-brooklyn-traffic');
+ expect(matches[0].reviewedView).toEqual({viewId:'new-york-brooklyn-ground-level-day-traffic',reviewRef:'review-nyc-brooklyn-traffic-20261203'});
+ expect(matches[0].originalSha256).toBe('b720c95ea692efa3f7dca1f93c7333b93dc96d73bcac0a7e2a430bb6f05af26f');
+ expect(RECORDING_MANIFEST.filter(r=>r.originalSha256===matches[0].originalSha256)).toHaveLength(1);
+ const row=extraRows.find(r=>r.feedId===matches[0].feedId)!;
+ expect(row.loopSha256).toBe('4404c5e59e992d067926c17dd90abf4ab7db705d88b717e330f945528b642a94');
+ expect(row.posterSha256).toBe('ea12b29c369c1274b84df14ce03bc5f9023268534803daa0e5f956d0a2cebb6a');
+ expect(row.license).toBe('CC BY 3.0');
+ expect(row.trackingStatus).toBe('NOT_REVIEWED');
+ expect(row.trackingCoverage).toMatch(/^UNKNOWN/);
+ expect(manifestCandidatesFor('new-york')).toHaveLength(24);
+});
