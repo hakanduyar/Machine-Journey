@@ -1399,5 +1399,42 @@
     "loopNote": "Archived footage, not live. Fixed ground-level Brooklyn traffic timelapse, 197 forward frames; no frame blending, interpolation or reversal. Motion-blurred traffic and a visible vehicle discontinuity at the loop wrap; not certified seamless.",
     "trackingStatus": "NOT_REVIEWED",
     "trackingCoverage": "UNKNOWN: tiny motion-blurred timelapse subjects; no human head annotations admitted."
+  },
+  {
+    "cityId": "paris",
+    "city": "paris",
+    "feedId": "city-paris-commons-d3b7dda0c854cf99",
+    "source": "https://commons.wikimedia.org/wiki/File:Rue_de_Courcelles,_Paris_April_2009.ogv",
+    "credit": "Michal Osmenda",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "archiveLabel": "ARCHIVE / TIMELAPSE",
+    "locationClaim": "Commons source description names Rue de Courcelles, Paris, April 2009; original Flickr title Paris. View from my hotel. Camera GPS not verified.",
+    "provenanceLevel": "STOCK_PUBLISHER_LOCATION",
+    "bundleProvenanceLevel": "publisher-city-claim",
+    "exactCameraCoordinatesVerified": false,
+    "originalAssetKey": "commons/Rue_de_Courcelles,_Paris_April_2009.ogv",
+    "originalAssetUrl": "https://upload.wikimedia.org/wikipedia/commons/f/f4/Rue_de_Courcelles%2C_Paris_April_2009.ogv",
+    "originalSha256": "d3b7dda0c854cf998af09c8bb37eeab95f8bc7ffca22bcdef62f41c60ba8ddc8",
+    "loopSha256": "80600e8e9a5fe0ed9b78e7f67c8d332b1a4ab373d2f4ecfafb625f4e738679c5",
+    "posterSha256": "bedd886ae451a156641621e8300a8c2d2bfec092e3ab2ca1f5a02804abf7cc50",
+    "creditsSha256": "844c5d741108d2157ee06bff5fb2914fd04450b162a4e4d07abaefdf29e33983",
+    "reviewedViewId": "paris-courcelles-hotel-elevated-2009",
+    "reviewRef": "R290_ROOT_LOOP_AND_R294_RIGHTS_APPROVED",
+    "sourceWindow": {
+      "start": 5.5055,
+      "end": 10.477133333333333
+    },
+    "commons": {
+      "fileTitle": "File:Rue_de_Courcelles,_Paris_April_2009.ogv",
+      "revision": "1107385516",
+      "sourcePageSha256": "33e431859e4e60a181dfe25a5d0cfd4bc4505ce0504ebdd3097b3924c5206f87",
+      "author": "Michal Osmenda",
+      "derivativeLicense": "CC BY-SA 2.0",
+      "derivativeLicenseUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "derivativeChanges": "forward trim of source native frames165 through313 inclusive (149frames, 4.971633seconds), H.264 transcode, no audio. Native640x360 and frame timing preserved. No reversal, dissolve, interpolation or synthetic frames."
+    },
+    "loopNote": "Archived footage, not live. Archived timelapse; fixed elevated street view. Source native frames 165 through 313 inclusive, forward natural cut, no dissolve or reversal. Original and derivative retain CC BY-SA 2.0.",
+    "admissionManifestSha256": "5a820d620e61d337b98557592a67ac852ac266f5a443fafeb15e7167da69dffd"
   }
 ]

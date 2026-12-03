@@ -15,7 +15,7 @@ it('catalog preserves the registered occurrence and allocates 34 Butlerville rec
 });
 describe('explicit city-scoped event identity',()=>{
  it('counts the same physical camera once and its separate reviewed occurrence once',()=>{
-  expect(RECORDING_COUNTS).toEqual({physicalViews:102,recordings:115,eventRecordings:13});
+  expect(RECORDING_COUNTS).toEqual({physicalViews:103,recordings:116,eventRecordings:13});
   expect(event.reviewedView!.viewId).toBe('meva-mutc-g340');
   const a=allocation(event);expect(a.status).toBe('ready');
   if(a.status==='invalid')return;

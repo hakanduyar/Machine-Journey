@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { importBundle, digest } from './import-media-bundle.mjs';
 async function fixture(t) {
  const dir=await fs.mkdtemp(path.join(os.tmpdir(),'journey-import-test-'));t.after(async()=>{assert.ok(dir.startsWith(path.join(os.tmpdir(),'journey-import-test-')));await fs.rm(dir,{recursive:true,force:true});});
@@ -43,6 +44,26 @@ test('Commons rejects wrong file/path/host/license, derivative mismatch and miss
  const f=await commonsFixture(t),base=structuredClone(f.item);
  for(const patch of [{credit:'file:C:/private'},{locationClaim:'file:/tmp/private'},{notes:'file:C:/private'},{notes:'file:/tmp/private'},{commons:{...base.commons,author:'file:C:/private'}},{commons:{...base.commons,derivativeChanges:'file:/tmp/private'}},{originalMedia:f.item.originalMedia.replace('/5/59/','/a/ab/')},{originalMedia:f.item.originalMedia.replace('upload.wikimedia.org','evil.example')},{key:'commons:Other.webm'},{license:'CC BY-SA 3.0'},{commons:{...base.commons,derivativeLicense:'CC BY 4.0'}},{commons:{...base.commons,author:'password=private'}},{trim:{start:20,end:10}}]){Object.assign(f.item,structuredClone(base),patch);await f.save();await assert.rejects(importBundle(f.opts));}
  Object.assign(f.item,base);const bad='No attribution';await fs.writeFile(path.join(f.opts.bundleDir,'CREDITS.txt'),bad);f.item.creditsSha256=digest(bad);await f.save();await assert.rejects(importBundle(f.opts),/credits mismatch/);
+});
+test('Commons CC BY-SA 2.0 requires exact license URL and equal derivative license; unknown licenses rejected',async t=>{
+ const f=await commonsFixture(t),url2='https://creativecommons.org/licenses/by-sa/2.0/',setCredits=async()=>{const credit=[f.item.source,f.item.originalMedia,f.item.licenseUrl,f.item.commons.author,f.item.commons.derivativeChanges].join('\n');await fs.writeFile(path.join(f.opts.bundleDir,'CREDITS.txt'),credit);f.item.creditsSha256=digest(credit);};
+ Object.assign(f.item,{license:'CC BY-SA 2.0',licenseUrl:url2});Object.assign(f.item.commons,{derivativeLicense:'CC BY-SA 2.0',derivativeLicenseUrl:url2});await setCredits();await f.save();
+ const base=structuredClone(f.item);
+ for(const patch of [{commons:{...base.commons,derivativeLicense:'CC BY-SA 4.0'}},{commons:{...base.commons,derivativeLicenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/'}},{licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/'},{license:'CC BY-SA 3.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',commons:{...base.commons,derivativeLicense:'CC BY-SA 3.0',derivativeLicenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/'}},{license:'CC BY 2.0',licenseUrl:'https://creativecommons.org/licenses/by/2.0/',commons:{...base.commons,derivativeLicense:'CC BY 2.0',derivativeLicenseUrl:'https://creativecommons.org/licenses/by/2.0/'}}]){Object.assign(f.item,structuredClone(base),patch);await setCredits();await f.save();await assert.rejects(importBundle(f.opts),/unsupported Commons license or derivative ShareAlike/);}
+ Object.assign(f.item,structuredClone(base));await setCredits();await f.save();
+ const applied=await importBundle({...f.opts,apply:true}),rows=JSON.parse(await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json'),'utf8'));
+ assert.equal(applied.added,1);assert.equal(rows[0].license,'CC BY-SA 2.0');assert.equal(rows[0].licenseUrl,url2);assert.equal(rows[0].commons.derivativeLicense,'CC BY-SA 2.0');assert.equal(rows[0].commons.derivativeLicenseUrl,url2);
+});
+test('Commons accepts a literal comma in the real filename with exact MD5/source binding; slash, control and mismatched bindings rejected',async t=>{
+ const f=await commonsFixture(t),name='Rue_de_Courcelles,_Paris_April_2009.ogv',md5=crypto.createHash('md5').update(name).digest('hex'),media=`https://upload.wikimedia.org/wikipedia/commons/${md5[0]}/${md5.slice(0,2)}/${name}`;
+ const setCredits=async()=>{const credit=[f.item.source,f.item.originalMedia,f.item.licenseUrl,f.item.commons.author,f.item.commons.derivativeChanges].join('\n');await fs.writeFile(path.join(f.opts.bundleDir,'CREDITS.txt'),credit);f.item.creditsSha256=digest(credit);};
+ Object.assign(f.item,{key:'commons:'+name,source:'https://commons.wikimedia.org/wiki/File:'+name,originalMedia:media});f.item.commons.fileTitle='File:'+name;await setCredits();await f.save();
+ const base=structuredClone(f.item);
+ const bad=[{key:'commons:Rue/de_Courcelles,_Paris_April_2009.ogv'},{key:'commons:Rue_de_Courcelles,_Paris\nApril_2009.ogv'},{key:'commons:Rue_de_Courcelles,_Paris\u0000April_2009.ogv'},{key:'commons:Rue_de_Courcelles,_Paris_April_2009.ogv;x.ogv'},{key:'commons:Rue_de_Courcelles,Paris_April_2009.ogv'},{source:'https://commons.wikimedia.org/wiki/File:Rue_de_Courcelles%2C_Paris_April_2010.ogv'},{source:'https://commons.wikimedia.org/wiki/File:Rue_de_Courcelles%2F_Paris_April_2009.ogv'},{originalMedia:media.replace(`/${md5[0]}/${md5.slice(0,2)}/`,'/0/00/')},{originalMedia:media.replace(',','%2F')},{commons:{...base.commons,fileTitle:'File:Rue_de_Courcelles_Paris_April_2009.ogv'}}];
+ for(const patch of bad){Object.assign(f.item,structuredClone(base),patch);await setCredits();await f.save();await assert.rejects(importBundle(f.opts));}
+ Object.assign(f.item,structuredClone(base));await setCredits();await f.save();
+ const applied=await importBundle({...f.opts,apply:true}),rows=JSON.parse(await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json'),'utf8'));
+ assert.equal(applied.added,1);assert.equal(rows[0].originalAssetKey,'commons/'+name);assert.equal(rows[0].commons.fileTitle,'File:'+name);
 });
 test('Commons original and source aliases rejected across cities',async t=>{const f=await commonsFixture(t);for(const record of [{originalAssetUrl:f.item.originalMedia},{originalSha256:f.item.originalSha256},{provenance:{sourceUrl:f.item.source}}])await assert.rejects(importBundle({...f.opts,baselineData:{cities:[{id:'tokyo'}],records:[{feedId:'existing',cityId:'paris',...record}]}}),/alias collision/);});
 

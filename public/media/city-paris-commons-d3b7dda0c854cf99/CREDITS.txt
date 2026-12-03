@@ -1,0 +1,9 @@
+Rue de Courcelles, Paris April 2009 (original Flickr title: Paris. View from my hotel)
+Creator: Michal Osmenda
+Source: https://commons.wikimedia.org/wiki/File:Rue_de_Courcelles,_Paris_April_2009.ogv
+Original media: https://upload.wikimedia.org/wikipedia/commons/f/f4/Rue_de_Courcelles%2C_Paris_April_2009.ogv
+Original Flickr: https://www.flickr.com/photos/97006177@N00/3439103231
+Original and derivative license: Creative Commons Attribution-ShareAlike 2.0 Generic
+https://creativecommons.org/licenses/by-sa/2.0/
+Changes: forward trim of source native frames165 through313 inclusive (149frames, 4.971633seconds), H.264 transcode, no audio. Native640x360 and frame timing preserved. No reversal, dissolve, interpolation or synthetic frames.
+Attribution does not imply creator endorsement. Derivative distributed under CC BY-SA2.0.

@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "feedId": "city-new-york-pexels-16881143",
   "videoSha256": "e80aeeadc393148ac011faf0a400d35e4f5136a57a3c384d22595f71d51f1b3a",
-  "annotationSha256": "cc78e3ec3242482c500984ce254d4806b4561b5f804f2bafa8bd5a55866c45e1",
+  "annotationSha256": "c9e947b5b633b3880d7329cb2aea2dec89d0bf6238848cb967bb3b8b14742394",
   "sourceMediaUrl": "https://www.pexels.com/video/steam-rises-from-next-to-a-honda-cr-v-as-a-man-gardens-behind-a-fence-a-pedestrian-passes-by-and-the-new-york-court-building-rises-above-an-offramp-from-the-brooklyn-bridge-16881143/",
   "sourceWidth": 1280,
   "sourceHeight": 720,
   "duration": 10.5,
   "maxGapSeconds": 0.51,
-  "method": "Seven individually source-checked and root-reviewed manual cabin anchors at0.5second spacing; bounded linear display interpolation, zero automated tracker/detector runs. No identity inference.",
-  "reviewScope": "Root-reviewed compact central windshield/cabin square on foreground stationary dark SUV, 1-4 seconds only. Not driver detection or whole-vehicle bounds; no person or identity inference. Time outside the reviewed span is UNKNOWN, not vehicle absence. Source steam stays left of the target in sampled frames; no foreground mask inferred.",
+  "method": "Manual cabin anchors at 0.5s spacing; root-approved 1-4s keyframes preserved verbatim; 0-1s and 4-10s from independent root review of native-frame contacts and production overlay; bounded linear display interpolation, zero detector runs. Review contact times use exact native frame times n/24 seconds. No identity inference.",
+  "reviewScope": "Root-reviewed compact central windshield/cabin square on foreground stationary dark SUV, 0-10 seconds. The 10 second end is a conservative review scope, NOT a measured disappearance or dissolve onset. Time outside 0-10 seconds (including the 10.0-10.5s final region) is UNKNOWN, not vehicle absence. Not driver detection or whole-vehicle bounds; no person or identity inference; geometry unchanged from the 1-4s approval. Source steam stays left of the target and the passing pedestrian stays right of it in sampled frames; no foreground mask inferred.",
   "geometryPolicy": {
     "marker": "vehicle-square",
     "target": "central windshield/cabin",
@@ -26,18 +26,35 @@
       "marker": "vehicle-square",
       "reviewedSpans": [
         {
+          "start": 0,
+          "end": 1,
+          "reviewRef": "R289_ROOT_REVIEW_APPROVED_BOUNDED_EXTENSION_0_TO_10_SECONDS"
+        },
+        {
           "start": 1,
           "end": 4,
           "reviewRef": "R283_ROOT_REVIEW_APPROVED"
+        },
+        {
+          "start": 4,
+          "end": 10,
+          "reviewRef": "R289_ROOT_REVIEW_APPROVED_BOUNDED_EXTENSION_0_TO_10_SECONDS"
         }
       ],
       "keyframes": [
         {
-          "t": 0.9583333333333334,
+          "t": 0,
           "cx": 0.3828125,
           "cy": 0.8458333333333333,
           "size": 0.06847222222222221,
-          "visible": false
+          "visible": true
+        },
+        {
+          "t": 0.5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
         },
         {
           "t": 1,
@@ -89,7 +106,91 @@
           "visible": true
         },
         {
-          "t": 4.041666666666667,
+          "t": 4.5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 5.5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 6,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 6.5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 7,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 7.5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 8,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 8.5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 9,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 9.5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 10,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 10.041666666666666,
           "cx": 0.3828125,
           "cy": 0.8458333333333333,
           "size": 0.06847222222222221,
@@ -99,8 +200,15 @@
     }
   ],
   "sourceProvenance": {
-    "independentReviewSha256": "b1778906a8de3a286985a86a67519c90dbd4001964ebfbff63bb3519ff0b80fb",
-    "candidateSha256": "c6e6308731f51daaa4a89b85526b99ed3722d257f516720eb7d585b4085b3ff2",
-    "reviewDecision": "APPROVED_BOUNDED_SOURCE_GEOMETRY_FOR_IMPORT"
+    "independentReviewSha256": "e4e117c156d5564397cb3562b07707b5e3803103248a6a6f9105d2444aa8de32",
+    "candidateSha256": "9a63379e6beae76254117d656319ca7d27a86dab8e13f9db078d5041c83b41e0",
+    "reviewDecision": "APPROVED_BOUNDED_EXTENSION_0_TO_10_SECONDS",
+    "previousApprovedSpan": {
+      "start": 1,
+      "end": 4,
+      "reviewRef": "R283_ROOT_REVIEW_APPROVED"
+    },
+    "coverageEndKind": "CONSERVATIVE_REVIEW_SCOPE_NOT_MEASURED_DISAPPEARANCE_ONSET",
+    "contactTiming": "exact native n/24"
   }
 }
