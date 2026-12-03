@@ -244,7 +244,7 @@ export class JourneyController {
   private planner: JourneyOptions['planner'];
   private anchorFeed: JourneyOptions['anchorFeed'];
   private cityStatus: JourneyOptions['cityStatus'];
-  /** City clips that failed to load this session: their cities are skipped by the picker. */
+  /** City clips that failed to load this session: healthy same-city siblings remain eligible. */
   private failedFeeds = new Set<string>();
   private peeked = -1;
   private feedOfTile: JourneyOptions['feedOfTile'];
@@ -957,7 +957,7 @@ export class JourneyController {
 
   /** Fair seeded destination cycle; failed sources are unavailable, history and prewarm do not consume it. */
   private pickCity(): GlobeCity | null {
-    const available = new Set(this.cities.filter(c => { const f = this.entryFeed(c); return !f || !this.failedFeeds.has(f); }).map(c => c.id));
+    const available = new Set(this.cities.filter(c => this.entryFeed(c) !== null).map(c => c.id));
     const id = this.cityBag.peek(available, this.s.cityId, new Set(this.cities.filter(c => this.entryFeed(c) === this.fromFeedId).map(c => c.id)));
     return this.cities.find(c => c.id === id) ?? null;
   }
@@ -967,7 +967,7 @@ export class JourneyController {
    * deck still offers (never a feed that does not belong to the place).
    */
   private entryFeed(city: GlobeCity): string | null {
-    const own = city.feedIds && city.feedIds.length ? city.feedIds : city.feedId ? [city.feedId] : [];
+    const own = (city.feedIds && city.feedIds.length ? city.feedIds : city.feedId ? [city.feedId] : []).filter(f => !this.failedFeeds.has(f));
     if (!own.length) return null;
     if (own.length > 1 && this.deck) {
       // The entered city's OWN deck (its novelty / history), never the departing city's.
@@ -985,16 +985,18 @@ export class JourneyController {
     const s = this.s;
     let city = this.pickCity();
     // The city's own clip must be showable before the leg starts: otherwise the globe hold stays (one pending intent) or,
-    // when that clip failed for good, the city is skipped. Never another video under this city's name.
-    for (let guard = 0; city && this.cityStatus && guard < this.cities.length; guard++) {
+    // A session failure tries another OWN-city clip; only an exhausted city is skipped.
+    const maxAttempts = this.cities.reduce((n, c) => n + (c.feedIds?.length || (c.feedId ? 1 : 0)), 0);
+    let ready = !this.cityStatus;
+    for (let guard = 0; city && this.cityStatus && guard < maxAttempts; guard++) {
       const f = this.entryFeed(city);
       const st = f && (this.ctx || isCityFeed(f)) ? this.cityStatus(f) : 'ready';
-      if (st === 'ready') break;
+      if (st === 'ready') { ready = true; break; }
       if (st === 'wait') return 'wait';
       this.failedFeeds.add(f!);
-      city = this.pickCity();
+      if (!this.entryFeed(city)) { this.cityBag.excludeFailed(city.id); city = this.pickCity(); }
     }
-    if (!city) return 'none';
+    if (!city || !ready) return 'none';
     this.globeVisits++;
     // The camera that will open is fixed now, so the whole entry zooms toward ITS place in the regional field.
     const feed = this.entryFeed(city);

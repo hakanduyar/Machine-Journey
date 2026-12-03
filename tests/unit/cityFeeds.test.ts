@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { JourneyController, isHoldStage, yearAxis } from '../../src/journey/controller';
 import { CITY_SOURCES, EXTRA_SOURCES, EVENT_SOURCES } from '../../src/journey/cityFeeds';
-import { catalogIndices, cityFeedIds, cityOfFeed } from '../../src/journey/cityContext';
+import { catalogIndices, cityFeedIds, cityOfFeed, CityDecks } from '../../src/journey/cityContext';
 import { ALL_FEEDS, CITY_FEEDS, CORE_FEED_COUNT, FEEDS, feedOfVirtualTile, virtualTileId } from '../../src/journey/feeds';
 import { FeedDeck } from '../../src/journey/feedDeck';
 import { CITIES, ALL_CITIES } from '../../src/journey/globe';
@@ -180,6 +180,34 @@ function toCity(c: JourneyController) {
 }
 
 describe('city entry through the controller', () => {
+  it('tries nonfailed own-city siblings beyond the city-count bound, retains a waiting sibling and replays its arrival', () => {
+    const city = { ...CITIES.find(c => c.id === 'paris')!, feedIds: ['city-paris-a','city-paris-b','city-paris-c','city-paris-d'] };
+    const deck = new CityDecks([city], 3), order = deck.eligibleFor(city.id, []), healthy = order.at(-1)!;
+    const calls: string[] = []; let ready = false;
+    const c = new JourneyController({worldWidth:WORLD,viewportWidth:VW,travelMs:1,cities:[city],deck,seed:3,branches:[{kind:'globe',after:1}],
+      planner:()=>({id:'opening',x:0}),anchorFeed:id=>({id:virtualTileId(id),x:0}),feedOfTile:id=>feedOfVirtualTile(id)??'m01',
+      cityStatus:id=>{calls.push(id);return id===healthy?(ready?'ready':'wait'):'failed';}});
+    toCity(c); calls.length=0;
+    expect(c.dispatch({type:'intent'})).toBe(true);expect(c.pendingIntent).toBe(true);expect(c.state.stage).toBe('globe');
+    expect(calls).toEqual(order);expect(c.dispatch({type:'intent'})).toBe(false);
+    ready=true;for(let i=0;i<100&&c.pendingIntent;i++)c.update(100);toHold(c);
+    expect(c.state.sceneCityId).toBe('paris');expect(feedOfVirtualTile(c.state.selectedId!)).toBe(healthy);
+    const selected=c.state.selectedId,diag=deck.diagnostics();fwd(c);back(c);expect(c.state.selectedId).toBe(selected);fwd(c);expect(deck.diagnostics()).toEqual(diag);
+    expect(calls.filter(id=>id!==healthy)).toHaveLength(3);
+  });
+
+  it('retires a city only after every sibling fails and permits finite healthy-city rollover', () => {
+    const broken={...CITIES.find(c=>c.id==='paris')!,feedIds:['city-paris-a','city-paris-b','city-paris-c']};
+    const healthy=CITIES.filter(c=>['dubai','istanbul'].includes(c.id));const calls:string[]=[];
+    const c=new JourneyController({worldWidth:WORLD,viewportWidth:VW,travelMs:1,cities:[broken,...healthy],seed:3,branches:[{kind:'globe',after:1}],planner:()=>({id:'opening',x:0}),anchorFeed:id=>({id:virtualTileId(id),x:0}),feedOfTile:id=>feedOfVirtualTile(id)??'m01',cityStatus:id=>{calls.push(id);return id.startsWith('city-paris-')?'failed':'ready';}});
+    toCity(c);calls.length=0;const visits:string[]=[];
+    for(let i=0;i<8;i++){fwd(c);expect(c.state.stage).toBe('selected');expect(c.state.sceneCityId).not.toBe('paris');visits.push(c.state.sceneCityId!);fwd(c);}
+    expect(new Set(calls.filter(id=>id.startsWith('city-paris-'))).size).toBe(3);
+    for(let i=1;i<visits.length;i++)expect(visits[i]).not.toBe(visits[i-1]);
+    const allFailed=new JourneyController({worldWidth:WORLD,viewportWidth:VW,travelMs:1,cities:[broken],seed:3,branches:[{kind:'globe',after:1}],planner:()=>({id:'opening',x:0}),anchorFeed:id=>({id:virtualTileId(id),x:0}),feedOfTile:()=> 'm01',cityStatus:()=> 'failed'});
+    toCity(allFailed);expect(allFailed.dispatch({type:'intent'})).toBe(false);expect(allFailed.pendingIntent).toBe(false);expect(allFailed.state.stage).toBe('globe');
+  });
+
   it('lands on the city\'s own clip via a stable virtual tile; selection resolves back to that feed', () => {
     const { c } = make(() => 'ready');
     toCity(c);
@@ -225,9 +253,9 @@ describe('city entry through the controller', () => {
     expect(waited).toBe(true);
   });
 
-  it('a failed clip is skipped: its city is never entered and no other video is opened under its name', () => {
-    const failing = 'city-paris';
-    const { c } = make((f) => (f === failing ? 'failed' : 'ready'), 3);
+  it('a city whose own clips all failed is never entered and no other city video is opened under its name', () => {
+    const failing = new Set(cityFeedIds(CITIES.find(city => city.id === 'paris')!));
+    const { c } = make((f) => (failing.has(f) ? 'failed' : 'ready'), 3);
     toCity(c);
     for (let k = 0; k < 20; k++) {
       fwd(c);
