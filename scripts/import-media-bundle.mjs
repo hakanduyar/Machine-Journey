@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { isIP } from 'node:net';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 export const digest = b => crypto.createHash('sha256').update(b).digest('hex');
 const read = async p => JSON.parse(await fs.readFile(p, 'utf8'));
@@ -16,6 +17,22 @@ async function contained(root, relative) {
   return real;
 }
 function url(raw) { const u = new URL(raw); if(u.protocol !== 'https:' || u.username || u.password || u.port || u.search || u.hash) fail('unsafe public URL'); return u; }
+// Evidence may use public query URLs, but never local hosts, IP literals or workstation paths.
+function evidenceUrl(raw, safeNote) {
+  const u=new URL(raw), host=u.hostname.toLowerCase().replace(/\.$/,'');
+  if(u.protocol!=='https:'||u.username||u.password||u.port||!host.includes('.')||isIP(host.replace(/^\[|\]$/g,''))||/(^|\.)(localhost|local|internal|intranet|lan|home|test|invalid)$/.test(host))fail('unsafe public evidence URL');
+  let decoded=u.pathname+u.search+u.hash;
+  for(let n=0;n<8;n++){
+    let next;try {next=decodeURIComponent(decoded);} catch {if(n===0)fail('invalid evidence URL encoding');break;}
+    if(next===decoded)break;decoded=next;
+  }
+  if(!clean(decoded)||/(?:^|[\/\\?=&])(?:users|home|appdata|privateprojects)(?:[\/\\]|$)|[A-Za-z]:[\/\\]/i.test(decoded))fail('private path in evidence URL');
+  for(const [name,value] of u.searchParams){
+    let decodedName=name,decodedValue=value;try {decodedName=decodeURIComponent(name);} catch {} try {decodedValue=decodeURIComponent(value);} catch {}
+    if(/token|secret|signature|password|credential|authorization|api[-_]?key|access[-_]?key|^(?:key|auth|sig)$/i.test(decodedName)||(decodedValue&&!safeNote(decodedValue)))fail('credential-like evidence URL query');
+  }
+  return u;
+}
 export function validateItem(i, cityIds) {
   const safeNote = s => clean(s) && !/(?:https?:\/\/[^\s/]+:[^\s/]+@|(?:api[_ -]?key|access[_ -]?token|password|secret)\s*[:=])/i.test(s);
   if (Array.isArray(i.notes)) {
@@ -23,13 +40,33 @@ export function validateItem(i, cityIds) {
     i = { ...i, notes: i.notes.join(' ') };
   }
   if (!safeNote(i.notes)) fail('missing or private metadata: notes');
-  if (!/^(?:(?:pexels|mixkit):[1-9][0-9]*|meva:[0-9A-Za-z.-]+\.avi|commons:[A-Za-z0-9_(). -]+\.(?:webm|ogv))$/.test(i.key || '') || !slug(i.city) || !cityIds.includes(i.city) || !slug(i.viewId)) fail('invalid key/city/view');
+  if (!/^(?:(?:pexels|mixkit):[1-9][0-9]*|ia:[A-Za-z0-9][A-Za-z0-9_.-]*|meva:[0-9A-Za-z.-]+\.avi|commons:[A-Za-z0-9_(). -]+\.(?:webm|ogv))$/.test(i.key || '') || !slug(i.city) || !cityIds.includes(i.city) || !slug(i.viewId)) fail('invalid key/city/view');
   for (const k of ['credit','reviewRef','locationClaim','provenanceLevel','notes']) if (!clean(i[k])) fail('missing or private metadata: ' + k);
   for (const k of ['originalSha256','loopSha256','posterSha256','creditsSha256']) if (!hash(i[k])) fail('missing SHA: ' + k);
   if (i.originalSha256 === i.loopSha256 || i.originalSha256 === i.posterSha256) fail('original cannot be derivative');
   if(i.exactCameraCoordinatesVerified !== false) fail('camera coordinates are not verified by this adapter');
   const [provider,id] = i.key.split(':'), s=url(i.source), m=url(i.originalMedia);
   const px=provider==='pexels';
+  if(provider==='ia'){
+    const a=i.internetArchive;
+    for(const k of ['credit','reviewRef','locationClaim'])if(!safeNote(i[k]))fail('unsafe Internet Archive public metadata');
+    if(!a||a.itemIdentifier!==id||! /^[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:mp4|webm|ogv)$/.test(a.fileName||'')||s.href!==`https://archive.org/details/${id}`||m.href!==`https://archive.org/download/${id}/${a.fileName}`)fail('Internet Archive item/file binding mismatch');
+    const licenses={'CC BY 3.0':'https://creativecommons.org/licenses/by/3.0/','CC BY 4.0':'https://creativecommons.org/licenses/by/4.0/','CC0 1.0':'https://creativecommons.org/publicdomain/zero/1.0/','Public domain':'https://creativecommons.org/publicdomain/mark/1.0/'};
+    if(!Object.hasOwn(licenses,i.license)||i.licenseUrl!==licenses[i.license])fail('unsupported Internet Archive license');
+    if(a.reviewDecision!=='APPROVED'||!safeNote(a.reviewer)||!safeNote(a.creator)||!safeNote(a.derivativeChanges))fail('Internet Archive independent review and attribution required');
+    for(const kind of ['creator','license','city']){
+      if(!hash(a[kind+'EvidenceSha256']))fail('Internet Archive evidence SHA required');
+      const evidence=evidenceUrl(a[kind+'EvidenceUrl'],safeNote);
+      if(kind==='license'&&/(^|\.)archive\.org$/i.test(evidence.hostname))fail('Internet Archive metadata alone is not license evidence');
+    }
+    if(i.provenanceLevel!=='publisher-city-claim'||!i.trim||!Number.isFinite(i.trim.start)||!Number.isFinite(i.trim.end)||i.trim.start<0||i.trim.end<=i.trim.start)fail('invalid Internet Archive location/window');
+    const evidence=Object.fromEntries(['creator','license','city'].flatMap(k=>[[k+'EvidenceUrl',a[k+'EvidenceUrl']],[k+'EvidenceSha256',a[k+'EvidenceSha256']]]));
+    if(['CC0 1.0','Public domain'].includes(i.license)){
+      if(a.rightsClaimReviewed!==true||!safeNote(a.rightsHolder)||!safeNote(a.rightsStatement))fail('reviewed rights-holder claim required; public-domain mark is not a license grant');
+      Object.assign(evidence,{rightsClaimReviewed:true,rightsHolder:a.rightsHolder,rightsStatement:a.rightsStatement});
+    }
+    return {cityId:i.city,city:i.city,feedId:'city-'+i.city+'-ia-'+i.originalSha256.slice(0,16),source:i.source,credit:i.credit,license:i.license,licenseUrl:i.licenseUrl,archiveLabel:/time.?lapse/i.test(i.notes)?'ARCHIVE / TIMELAPSE':'ARCHIVE / CITY VIEW',locationClaim:i.locationClaim,provenanceLevel:'STOCK_PUBLISHER_LOCATION',exactCameraCoordinatesVerified:false,originalAssetKey:`archive.org/${id}/${a.fileName}`,originalAssetUrl:i.originalMedia,originalSha256:i.originalSha256,loopSha256:i.loopSha256,posterSha256:i.posterSha256,creditsSha256:i.creditsSha256,reviewedViewId:i.viewId,reviewRef:i.reviewRef,sourceWindow:{start:i.trim.start,end:i.trim.end},internetArchive:{itemIdentifier:id,fileName:a.fileName,creator:a.creator,derivativeChanges:a.derivativeChanges,reviewDecision:a.reviewDecision,reviewer:a.reviewer,...evidence},loopNote:'Archived footage, not live. '+i.notes};
+  }
   if(provider==='commons'){
     const name=id.replaceAll(' ','_'), md5=crypto.createHash('md5').update(name).digest('hex');
     if(s.hostname!=='commons.wikimedia.org'||decodeURIComponent(s.pathname)!=='/wiki/File:'+name||m.hostname!=='upload.wikimedia.org'||decodeURIComponent(m.pathname)!==`/wikipedia/commons/${md5[0]}/${md5.slice(0,2)}/${name}`)fail('Commons source/item/media binding mismatch');
@@ -75,6 +112,12 @@ export async function importBundle({root,bundleDir,approvedManifestSha,apply=fal
   for(const i of manifest.items){
     const row=validateItem(i,cities); feedIds.push(row.feedId);
     if(keys.has(i.key))fail('duplicate bundle item'); keys.add(i.key);
+    if(i.key.startsWith('ia:')){
+      // Evidence stays private; verify its exact bytes before any destination write.
+      for(const [fileKey,want] of [['original',i.originalSha256],...['creator','license','city'].map(k=>[k+'Evidence',i.internetArchive[k+'EvidenceSha256']])]){
+        const file=await contained(bundleDir,i.files?.[fileKey]);if(digest(await fs.readFile(file))!==want)fail('Internet Archive source/evidence hash mismatch: '+fileKey);
+      }
+    }
     const existing=rows.find(r=>r.feedId===row.feedId);
     if(existing && JSON.stringify(existing)!==JSON.stringify({...row,admissionManifestSha256:approvedManifestSha})) fail('existing feed metadata conflict');
     for(const c of records){
@@ -88,6 +131,7 @@ export async function importBundle({root,bundleDir,approvedManifestSha,apply=fal
       const from=await contained(bundleDir,i.files?.[kind]), b=await fs.readFile(from);if(digest(b)!==expected)fail('bundle asset hash mismatch: '+kind);
       if(kind==='credits'){
         const credit=b.toString('utf8');if(!clean(credit))fail('private or missing credits');
+        if(i.key.startsWith('ia:')&&![i.source,i.originalMedia,i.licenseUrl,i.credit,i.internetArchive.creator,i.internetArchive.derivativeChanges].every(s=>credit.includes(s)))fail('Internet Archive attribution/derivative credits mismatch');
         if(i.key.startsWith('commons:')&&![i.source,i.originalMedia,i.licenseUrl,i.commons.author,i.commons.derivativeChanges].every(s=>credit.includes(s)))fail('Commons attribution/derivative credits mismatch');
       }
       const to=path.join(dest,name);
@@ -109,4 +153,3 @@ if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1
  const [bundleDir,approvedManifestSha,flag]=process.argv.slice(2);if(flag&&flag!=='--apply')throw Error('only --apply supported');
  importBundle({root:path.resolve(fileURLToPath(new URL('..',import.meta.url))),bundleDir,approvedManifestSha,apply:flag==='--apply'}).then(r=>console.log(JSON.stringify(r,null,2))).catch(e=>{console.error(e.message);process.exitCode=1;});
 }
-

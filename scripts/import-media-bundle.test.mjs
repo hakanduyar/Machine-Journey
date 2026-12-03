@@ -23,7 +23,7 @@ test('duplicate incoming items fail before partial application',async t=>{const 
 test('existing destination tamper is not overwritten',async t=>{const f=await fixture(t);await importBundle({...f.opts,apply:true});await fs.writeFile(path.join(f.opts.root,'public/media/city-new-york-pexels-123/loop.mp4'),'wrong');await assert.rejects(importBundle({...f.opts,apply:true}),/existing asset mismatch/);});
 test('notes arrays preserve each disclosure and reject unsafe or nonstring entries',async t=>{
  const f=await fixture(t);f.item.notes=['Fixed crop disclosed.','Visible dissolve remains.','City claim only.','Same source and view.','Independent review required.'];await f.save();await importBundle({...f.opts,apply:true});const rows=JSON.parse(await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json')));assert.equal(rows[0].loopNote,'Archived footage, not live. '+f.item.notes.join(' '));
- for(const notes of [[],['valid',null],['valid',7],['valid','C:/Users/person/private'],['valid','password=example'],['valid','https://user:pass@example.org']]){f.item.notes=notes;await f.save();await assert.rejects(importBundle(f.opts),/metadata: notes/);}
+ for(const notes of [[],['valid',null],['valid',7],['valid','C:/Users/person/private'],['valid','password=example'],['valid','https://fixture-user:fixture-password@example.org']]){f.item.notes=notes;await f.save();await assert.rejects(importBundle(f.opts),/metadata: notes/);}
 });
 async function mevaFixture(t){const f=await fixture(t),name='2018-03-15.14-50-00.14-55-00.bus.G505.r13.avi',u='https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-15/14/'+name;Object.assign(f.item,{key:'meva:'+name,city:'butlerville',viewId:'butlerville-g505-canopy-driveway',source:u,originalMedia:u,license:'CC BY 4.0',licenseUrl:'https://mevadata.org/resources/MEVA-data-license.txt',provenanceLevel:'official-camera-location',trim:{start:129,end:149},notes:'Same G505 hardware, distinct reviewed composition; aim or zoom change unknown.'});f.opts.baselineData.cities=[{id:'butlerville'}];await f.save();return f;}
 test('MEVA distinct view preserves source hardware, window and explicit allowlist; repeat zero',async t=>{const f=await mevaFixture(t);f.item.privateExtra='C:/Users/private';f.item.trim.privateExtra='password=private';await f.save();const dry=await importBundle(f.opts),applied=await importBundle({...f.opts,apply:true});assert.equal(applied.filesWritten,4);assert.deepEqual(applied.feedIds,dry.feedIds);const raw=await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json'),'utf8'),rows=JSON.parse(raw);assert.equal(rows[0].sourceCameraId,'G505');assert.deepEqual(applied.feedIds,[rows[0].feedId]);assert.ok((await fs.stat(path.join(f.opts.root,'public/media',applied.feedIds[0],'loop.mp4'))).isFile());assert.deepEqual(rows[0].sourceWindow,{start:129,end:149});assert.equal(raw.includes('private'),false);assert.equal((await importBundle({...f.opts,apply:true})).filesWritten,0);});
@@ -47,3 +47,49 @@ test('Commons rejects wrong file/path/host/license, derivative mismatch and miss
 test('Commons original and source aliases rejected across cities',async t=>{const f=await commonsFixture(t);for(const record of [{originalAssetUrl:f.item.originalMedia},{originalSha256:f.item.originalSha256},{provenance:{sourceUrl:f.item.source}}])await assert.rejects(importBundle({...f.opts,baselineData:{cities:[{id:'tokyo'}],records:[{feedId:'existing',cityId:'paris',...record}]}}),/alias collision/);});
 
 test('Commons credit file rejects local file URIs before write',async t=>{const f=await commonsFixture(t);const file=path.join(f.opts.bundleDir,'CREDITS.txt'),text=await fs.readFile(file,'utf8')+'\nfile:C:/private';await fs.writeFile(file,text);f.item.creditsSha256=digest(text);await f.save();await assert.rejects(importBundle({...f.opts,apply:true}),/private or missing credits/);});
+async function iaFixture(t){
+ const f=await fixture(t),page='https://creator.example.com/nyc-film';
+ Object.assign(f.item,{key:'ia:NYCFixture',source:'https://archive.org/details/NYCFixture',originalMedia:'https://archive.org/download/NYCFixture/traffic.mp4',license:'CC BY 3.0',licenseUrl:'https://creativecommons.org/licenses/by/3.0/',provenanceLevel:'publisher-city-claim',trim:{start:0,end:8},notes:'Fixed Brooklyn traffic timelapse; visible loop wrap.',internetArchive:{itemIdentifier:'NYCFixture',fileName:'traffic.mp4',creator:'Fixture author',derivativeChanges:'Trim, resize, mute.',reviewDecision:'APPROVED',reviewer:'independent-fixture-reviewer'}});
+ for(const kind of ['creator','license','city']){const text=kind+' evidence';f.item.internetArchive[kind+'EvidenceUrl']=page;f.item.internetArchive[kind+'EvidenceSha256']=digest(text);f.item.files[kind+'Evidence']=kind+'.txt';await fs.writeFile(path.join(f.opts.bundleDir,kind+'.txt'),text);}
+ f.item.files.original='source.mp4';await fs.writeFile(path.join(f.opts.bundleDir,'source.mp4'),'source original');f.item.originalSha256=digest('source original');
+ const credit=[f.item.source,f.item.originalMedia,f.item.licenseUrl,f.item.credit,f.item.internetArchive.derivativeChanges].join('\n');await fs.writeFile(path.join(f.opts.bundleDir,'CREDITS.txt'),credit);f.item.creditsSha256=digest(credit);await f.save();return f;
+}
+test('IA requires reviewed evidence and copies only three derivatives; repeat zero',async t=>{
+ const f=await iaFixture(t);f.item.internetArchive.privateExtra='C:/private';await f.save();assert.equal((await importBundle(f.opts)).filesWritten,0);const a=await importBundle({...f.opts,apply:true});assert.equal(a.filesWritten,4);
+ assert.deepEqual((await fs.readdir(path.join(f.opts.root,'public/media',a.feedIds[0]))).sort(),['CREDITS.txt','loop.mp4','poster.jpg']);
+ const raw=await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json'),'utf8'),row=JSON.parse(raw)[0];assert.equal(raw.includes('private'),false);assert.equal(row.internetArchive.creatorEvidenceSha256,f.item.internetArchive.creatorEvidenceSha256);assert.equal(row.originalAssetKey,'archive.org/NYCFixture/traffic.mp4');assert.equal((await importBundle({...f.opts,apply:true})).filesWritten,0);
+});
+test('IA rejects unreviewed, unsupported license, unbound source and unsafe evidence before writes',async t=>{
+ const f=await iaFixture(t),base=structuredClone(f.item);
+ for(const patch of [{reviewRef:''},{credit:'password=private'},{locationClaim:'access_token=private'},{license:'unknown'},{license:'CC BY-NC 3.0'},{originalMedia:f.item.originalMedia.replace('NYCFixture','Other')},{originalSha256:'f'.repeat(64)},{internetArchive:{...base.internetArchive,reviewDecision:'PENDING'}},{internetArchive:{...base.internetArchive,reviewer:''}},{internetArchive:{...base.internetArchive,licenseEvidenceUrl:base.source}},{internetArchive:{...base.internetArchive,cityEvidenceSha256:'f'.repeat(64)}},{internetArchive:{...base.internetArchive,creator:'password=private'}},{internetArchive:{...base.internetArchive,licenseEvidenceUrl:'https://fixture-user:fixture-password@example.org/evidence'}},{files:{...base.files,original:undefined}},{files:{...base.files,licenseEvidence:'../outside'}}]){
+  Object.assign(f.item,structuredClone(base),patch);await f.save();await assert.rejects(importBundle({...f.opts,apply:true}));assert.deepEqual(JSON.parse(await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json'))),[]);
+ }
+ Object.assign(f.item,base);await f.save();await assert.rejects(importBundle({...f.opts,approvedManifestSha:'f'.repeat(64)}),/SHA mismatch/);
+ for(const r of [{originalSha256:base.originalSha256},{reviewedView:{viewId:base.viewId}},{originalAssetUrl:base.originalMedia}])await assert.rejects(importBundle({...f.opts,baselineData:{cities:[{id:'new-york'}],records:[{feedId:'previous',...r}]}}),/alias collision/);
+});
+test('IA verifies actual original, evidence and attribution bytes',async t=>{
+ const f=await iaFixture(t);for(const name of ['source.mp4','creator.txt','license.txt','city.txt','loop.mp4']){const p=path.join(f.opts.bundleDir,name),bytes=await fs.readFile(p);await fs.writeFile(p,'tampered');await assert.rejects(importBundle({...f.opts,apply:true}),/hash mismatch/);await fs.writeFile(p,bytes);}
+ await fs.writeFile(path.join(f.opts.bundleDir,'CREDITS.txt'),'missing');f.item.creditsSha256=digest('missing');await f.save();await assert.rejects(importBundle(f.opts),/credits mismatch/);
+});
+test('IA CC0 and public-domain mark need independently reviewed rights-holder statements',async t=>{
+ const f=await iaFixture(t);for(const [license,licenseUrl] of [['CC0 1.0','https://creativecommons.org/publicdomain/zero/1.0/'],['Public domain','https://creativecommons.org/publicdomain/mark/1.0/']]){
+ Object.assign(f.item,{license,licenseUrl});delete f.item.internetArchive.rightsClaimReviewed;await f.save();await assert.rejects(importBundle(f.opts),/rights-holder claim/);
+ Object.assign(f.item.internetArchive,{rightsClaimReviewed:true,rightsHolder:'Fixture creator',rightsStatement:'Fixture creator explicitly declares this original work under the stated rights status.'});
+ const credit=[f.item.source,f.item.originalMedia,licenseUrl,f.item.credit,f.item.internetArchive.derivativeChanges].join('\n');await fs.writeFile(path.join(f.opts.bundleDir,'CREDITS.txt'),credit);f.item.creditsSha256=digest(credit);await f.save();assert.equal((await importBundle(f.opts)).added,1);
+ }
+});
+
+test('IA evidence URLs reject local hosts and decoded workstation paths, preserve public queries',async t=>{
+ const f=await iaFixture(t);
+ for(const bad of ['https://localhost/private-evidence','https://example.org/evidence#%2FUsers%2Ffixture-user%2Fprivate','https://example.org/Users/fixture-user/private/evidence.html','https://127.0.0.1/evidence','https://10.1.2.3/evidence','https://192.168.1.1/evidence','https://172.16.0.1/evidence','https://[::1]/evidence','https://[fd00::1]/evidence','https://[::ffff:127.0.0.1]/evidence','https://2130706433/evidence','https://intranet/evidence','https://files.internal/evidence','https://files.local/evidence','https://localhost./evidence','https://fixture-user:fixture-password@example.org/evidence','https://example.org/%55sers/fixture-user/evidence','https://example.org/%2555sers/fixture-user/evidence','https://example.org/data/%41ppData/evidence','https://example.org/PrivateProjects/evidence','https://example.org/evidence?file=%2Fhome%2Fuser%2Ffile']){
+ f.item.internetArchive.licenseEvidenceUrl=bad;await f.save();await assert.rejects(importBundle({...f.opts,apply:true}),/evidence URL/);
+ }
+ f.item.internetArchive.licenseEvidenceUrl='https://creator.example.com/film%20rights?version=1&title=Brooklyn%20traffic&percent=100%25';await f.save();assert.equal((await importBundle(f.opts)).added,1);
+});
+
+test('IA evidence query credentials are rejected without echoing values',async t=>{
+ const f=await iaFixture(t);
+ for(const query of ['access_token=synthetic-fixture','TOKEN=synthetic-fixture','api_key=synthetic-fixture','key=synthetic-fixture','secret=synthetic-fixture','auth=synthetic-fixture','signature=synthetic-fixture','X-Amz-Signature=synthetic-fixture','%61ccess_token=synthetic-fixture','%2561ccess_token=synthetic-fixture','note=password%3Dsynthetic-fixture']){
+ f.item.internetArchive.licenseEvidenceUrl='https://creator.example.com/evidence?'+query;await f.save();await assert.rejects(importBundle({...f.opts,apply:true}),e=>/credential-like evidence URL query/.test(e.message)&&!e.message.includes('synthetic-fixture'));
+ }
+});
