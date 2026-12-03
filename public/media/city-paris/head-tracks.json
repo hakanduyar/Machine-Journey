@@ -1,0 +1,315 @@
+{
+  "policyReviewRef": "paris-cyclists-bounded-review-20261203",
+  "coverage": "Only independently supported tracks and time ranges; not complete person coverage.",
+  "excludedTracks": [],
+  "schemaVersion": 1,
+  "feedId": "city-paris",
+  "videoSha256": "22a56620002d619e9a60520fd9f7ebde3a9df03fdd7c01785f51aa127d0689f8",
+  "annotationSha256": "a8e857297185c91eec8801157e3444e9f1540bd8f2a2bdb587114446630027e9",
+  "sourceMediaUrl": "https://mixkit.co/free-stock-video/a-calm-street-in-paris-4348/",
+  "method": "Automatic face-detector candidate (YuNet via onnxruntime-web) associated into anonymous tracks, then independently reviewed over bounded spans only; detector-supported time only, no hidden-head inference, no real-world identity classification.",
+  "detectorProvenance": {
+    "model": {
+      "name": "face_detection_yunet_2026may",
+      "sha256": "ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0",
+      "license": "MIT"
+    },
+    "settingsHash": "3100924f933cad77",
+    "candidateSha256": "8a89216e0deb6a2e88962c4cfc62fe521e8e4fc8d36fd67053ef0172ca761ee0",
+    "detectorSettings": {
+      "step": 0.125,
+      "scale": 1,
+      "rawThr": 0.5,
+      "scoreMin": 0.7,
+      "minFacePx": 12,
+      "gate": 1,
+      "sizeRatio": [
+        0.6,
+        1.6
+      ],
+      "ambiguity": 1.5,
+      "maxMissSamples": 2,
+      "minTrackDetections": 4,
+      "headScale": 1.5,
+      "headDy": -0.3
+    }
+  },
+  "geometryReference": "Existing Machine neutral person reticle: off-white dashed square and corner ticks;1.36scale and0.94extent.",
+  "sourceWidth": 1280,
+  "sourceHeight": 720,
+  "duration": 9.5,
+  "maxGapSeconds": 1.05,
+  "reviewScope": "Three anonymous track fragments over independently reviewed spans only; not three unique people. First and third fragments visually appear to depict the same lead cyclist; no identity connection or unseen-gap bridge is inferred. All other time UNKNOWN; not complete person coverage.",
+  "tracks": [
+    {
+      "id": "person-01",
+      "sourceTrackIndex": 0,
+      "reviewedSpans": [
+        {
+          "start": 5.625,
+          "end": 6.25,
+          "reviewRef": "paris-cyclists-bounded-review-20261203"
+        }
+      ],
+      "keyframes": [
+        {
+          "t": 5.5,
+          "cx": 0.65615,
+          "cy": 0.58995,
+          "size": 0.04436048000000001,
+          "visible": false
+        },
+        {
+          "t": 5.625,
+          "cx": 0.65615,
+          "cy": 0.58995,
+          "size": 0.04436048000000001,
+          "visible": true
+        },
+        {
+          "t": 6,
+          "cx": 0.6741,
+          "cy": 0.58455,
+          "size": 0.045908764444444444,
+          "visible": true
+        },
+        {
+          "t": 6.125,
+          "cx": 0.68005,
+          "cy": 0.58445,
+          "size": 0.04436048000000001,
+          "visible": true
+        },
+        {
+          "t": 6.25,
+          "cx": 0.68685,
+          "cy": 0.58225,
+          "size": 0.040780960000000005,
+          "visible": true
+        },
+        {
+          "t": 6.375,
+          "cx": 0.68685,
+          "cy": 0.58225,
+          "size": 0.040780960000000005,
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "person-02",
+      "sourceTrackIndex": 1,
+      "reviewedSpans": [
+        {
+          "start": 6.75,
+          "end": 9,
+          "reviewRef": "paris-cyclists-bounded-review-20261203"
+        }
+      ],
+      "keyframes": [
+        {
+          "t": 6.625,
+          "cx": 0.6780499999999999,
+          "cy": 0.5711999999999999,
+          "size": 0.042187199999999994,
+          "visible": false
+        },
+        {
+          "t": 6.75,
+          "cx": 0.6780499999999999,
+          "cy": 0.5711999999999999,
+          "size": 0.042187199999999994,
+          "visible": true
+        },
+        {
+          "t": 7,
+          "cx": 0.6930999999999999,
+          "cy": 0.56755,
+          "size": 0.041817884444444446,
+          "visible": true
+        },
+        {
+          "t": 7.25,
+          "cx": 0.7073999999999999,
+          "cy": 0.5623,
+          "size": 0.043209920000000006,
+          "visible": true
+        },
+        {
+          "t": 7.375,
+          "cx": 0.7144999999999999,
+          "cy": 0.5609500000000001,
+          "size": 0.04772693333333333,
+          "visible": true
+        },
+        {
+          "t": 7.5,
+          "cx": 0.72185,
+          "cy": 0.5559499999999999,
+          "size": 0.04977237333333334,
+          "visible": true
+        },
+        {
+          "t": 7.625,
+          "cx": 0.7283999999999999,
+          "cy": 0.553,
+          "size": 0.055908693333333336,
+          "visible": true
+        },
+        {
+          "t": 7.75,
+          "cx": 0.73605,
+          "cy": 0.55015,
+          "size": 0.05977230222222223,
+          "visible": true
+        },
+        {
+          "t": 7.875,
+          "cx": 0.7452,
+          "cy": 0.54795,
+          "size": 0.050908728888888886,
+          "visible": true
+        },
+        {
+          "t": 8,
+          "cx": 0.7574500000000001,
+          "cy": 0.5434,
+          "size": 0.05886321777777779,
+          "visible": true
+        },
+        {
+          "t": 8.125,
+          "cx": 0.768,
+          "cy": 0.5411,
+          "size": 0.0649995377777778,
+          "visible": true
+        },
+        {
+          "t": 8.25,
+          "cx": 0.78005,
+          "cy": 0.53825,
+          "size": 0.062045013333333336,
+          "visible": true
+        },
+        {
+          "t": 8.375,
+          "cx": 0.7948999999999999,
+          "cy": 0.5323,
+          "size": 0.06136320000000001,
+          "visible": true
+        },
+        {
+          "t": 8.5,
+          "cx": 0.8088,
+          "cy": 0.5305500000000001,
+          "size": 0.06590862222222224,
+          "visible": true
+        },
+        {
+          "t": 8.625,
+          "cx": 0.8235,
+          "cy": 0.5285,
+          "size": 0.07045404444444445,
+          "visible": true
+        },
+        {
+          "t": 8.75,
+          "cx": 0.83785,
+          "cy": 0.52095,
+          "size": 0.07659036444444446,
+          "visible": true
+        },
+        {
+          "t": 8.875,
+          "cx": 0.85035,
+          "cy": 0.5142,
+          "size": 0.07159040000000001,
+          "visible": true
+        },
+        {
+          "t": 9,
+          "cx": 0.87055,
+          "cy": 0.5065000000000001,
+          "size": 0.08522666666666666,
+          "visible": true
+        },
+        {
+          "t": 9.125,
+          "cx": 0.87055,
+          "cy": 0.5065000000000001,
+          "size": 0.08522666666666666,
+          "visible": false
+        }
+      ]
+    },
+    {
+      "id": "person-03",
+      "sourceTrackIndex": 2,
+      "reviewedSpans": [
+        {
+          "start": 7.625,
+          "end": 8.25,
+          "reviewRef": "paris-cyclists-bounded-review-20261203"
+        }
+      ],
+      "keyframes": [
+        {
+          "t": 7.5,
+          "cx": 0.81545,
+          "cy": 0.55915,
+          "size": 0.062045013333333336,
+          "visible": false
+        },
+        {
+          "t": 7.625,
+          "cx": 0.81545,
+          "cy": 0.55915,
+          "size": 0.062045013333333336,
+          "visible": true
+        },
+        {
+          "t": 7.75,
+          "cx": 0.83045,
+          "cy": 0.5545,
+          "size": 0.06522680888888889,
+          "visible": true
+        },
+        {
+          "t": 7.875,
+          "cx": 0.8465,
+          "cy": 0.5501,
+          "size": 0.06954496,
+          "visible": true
+        },
+        {
+          "t": 8,
+          "cx": 0.8713,
+          "cy": 0.544,
+          "size": 0.08272668444444445,
+          "visible": true
+        },
+        {
+          "t": 8.125,
+          "cx": 0.8947,
+          "cy": 0.5355,
+          "size": 0.09999928888888887,
+          "visible": true
+        },
+        {
+          "t": 8.25,
+          "cx": 0.9174,
+          "cy": 0.53325,
+          "size": 0.09045390222222223,
+          "visible": true
+        },
+        {
+          "t": 8.375,
+          "cx": 0.9174,
+          "cy": 0.53325,
+          "size": 0.09045390222222223,
+          "visible": false
+        }
+      ]
+    }
+  ]
+}
