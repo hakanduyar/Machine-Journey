@@ -60,7 +60,7 @@ export class FeedDeck implements FeedSelector {
   private step(s: Sim, id: string): boolean {
     const last = s.recent[s.recent.length - 1];
     if (last === id) return false; // continuity with the camera already on screen
-    if (s.seen.size >= this.ids.length) { s.cycle++; s.seen = new Set(last ? [last] : []); } // explicit cycle advance
+    if (s.seen.size >= this.ids.length) { s.cycle++; s.seen = new Set(); } // explicit cycle advance
     const fresh = !s.seen.has(id);
     s.seen.add(id);
     s.recent.push(id); if (s.recent.length > RECENT_WINDOW) s.recent.shift();
@@ -76,8 +76,7 @@ export class FeedDeck implements FeedSelector {
 
   private order(s: Sim, exclude: ReadonlySet<string>): string[] {
     const full = s.seen.size >= this.ids.length;
-    const last = s.recent[s.recent.length - 1];
-    const seen = full ? new Set(last ? [last] : []) : s.seen;
+    const seen = full ? new Set<string>() : s.seen;
     const cycle = full ? s.cycle + 1 : s.cycle;
     const recent = s.recent.slice(-RECENT_WINDOW);
     const tier = (id: string) => (seen.has(id) ? 2 : recent.includes(id) ? 1 : 0);
@@ -88,11 +87,11 @@ export class FeedDeck implements FeedSelector {
 
   private bestTier(s: Sim, exclude: ReadonlySet<string>): string[] {
     const full = s.seen.size >= this.ids.length;
-    const last = s.recent[s.recent.length - 1];
-    const seen = full ? new Set(last ? [last] : []) : s.seen;
+    const seen = full ? new Set<string>() : s.seen;
     const recent = s.recent.slice(-RECENT_WINDOW);
     const tier = (id: string) => (seen.has(id) ? 2 : recent.includes(id) ? 1 : 0);
-    const ord = this.order(s, exclude);
+    const last = s.recent[s.recent.length - 1];
+    const ord = this.order(s, exclude).filter(id => !seen.has(id) && (this.ids.length === 1 || id !== last));
     if (!ord.length) return [];
     const best = tier(ord[0]);
     return ord.filter((id) => tier(id) === best);
@@ -100,6 +99,19 @@ export class FeedDeck implements FeedSelector {
 
   eligible(exclude: readonly (string | null | undefined)[] = []): string[] {
     return this.bestTier(this.sim, new Set(exclude.filter((x): x is string => !!x)));
+  }
+
+  /** Pure preview of successive holds, including cycle rollover for small catalogs. */
+  sequence(from: string | null, count: number): string[] {
+    const sim: Sim = { seen: new Set(this.sim.seen), recent: [...this.sim.recent], cycle: this.sim.cycle };
+    const out: string[] = [];
+    let previous = from;
+    for (let i = 0; i < count; i++) {
+      const pick = this.bestTier(sim, new Set(previous && this.ids.length > 1 ? [previous] : []))[0];
+      if (!pick) break;
+      out.push(pick); this.step(sim, pick); previous = pick;
+    }
+    return out;
   }
 
   /**

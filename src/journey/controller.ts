@@ -331,6 +331,7 @@ export class JourneyController {
     this.source = o.branchSource ?? new CycleSource(o.branches && o.branches.length ? o.branches : gaps.map((after) => ({ kind: 'globe' as const, after })));
     if (o.initialAim) { this.s.lon = o.initialAim.lon; this.s.lat = o.initialAim.lat; }
     this.setCity(o.initialCity ?? null);
+    if (o.initialCity) this.cityBag.arrive(o.initialCity);
     this.hist.push({ kind: 'mosaic', x: this.s.worldX, holds: 0, cityId: this.s.cityId });
   }
 

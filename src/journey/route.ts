@@ -39,7 +39,7 @@ export function planLeg(o: {
   const year = nextYearIndex(o.prevYear, leg, yearCount);
   const centre = axis.centreOf(year);
   const maxX = Math.max(0, worldW - vw);
-  const want = o.wantFeeds && o.wantFeeds.length ? new Set(o.wantFeeds) : null;
+  const want = o.wantFeeds !== undefined ? new Set(o.wantFeeds) : null;
   for (const reach of want || o.allowSameFeed ? [0.3, 0.5, 0.9, Infinity] : [0.3, 0.5, 0.9]) {
     const pool = tiles
       .filter((t) => t.w >= vw * 0.1 && t.w <= vw && (o.allowSameFeed ? t.id !== o.currentTile : t.feedIndex !== o.currentFeed) && (!want || want.has(t.feedIndex)) &&
@@ -50,8 +50,14 @@ export function planLeg(o: {
     const x = clamp(t.x + t.w / 2 - vw / 2, 0, maxX);
     return { id: t.id, x, year: Math.floor(axis.indexAt(x)) };
   }
-  // No tile of an offered feed fits the viewport: never refuse the leg, fall back to the ordinary different-feed choice.
-  if (want) return planLeg({ ...o, wantFeeds: undefined });
+  // Sparse mosaics can have small tiles: relax geometry, never shared deck eligibility.
+  if (want) {
+    const tile = tiles.filter(t => want.has(t.feedIndex) && t.feedIndex !== o.currentFeed)
+      .sort((a, b) => Math.abs(a.x + a.w / 2 - centre) - Math.abs(b.x + b.w / 2 - centre) || a.id.localeCompare(b.id))[0];
+    if (!tile) return null;
+    const x = clamp(tile.x + tile.w / 2 - vw / 2, 0, maxX);
+    return { id: tile.id, x, year: Math.floor(axis.indexAt(x)) };
+  }
   return o.allowSameFeed ? null : planLeg({ ...o, allowSameFeed: true });
 }
 
