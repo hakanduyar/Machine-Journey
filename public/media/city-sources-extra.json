@@ -1436,5 +1436,34 @@
     },
     "loopNote": "Archived footage, not live. Archived timelapse; fixed elevated street view. Source native frames 165 through 313 inclusive, forward natural cut, no dissolve or reversal. Original and derivative retain CC BY-SA 2.0.",
     "admissionManifestSha256": "5a820d620e61d337b98557592a67ac852ac266f5a443fafeb15e7167da69dffd"
+  },
+  {
+    "cityId": "butlerville",
+    "city": "butlerville",
+    "feedId": "city-butlerville-meva-a856f7cd2ddfa0ed",
+    "source": "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-11/12/2018-03-11.11-55-04.12-00-04.school.G300.r13.avi",
+    "credit": "MEVA dataset, Kitware Inc. / IARPA",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://mevadata.org/resources/MEVA-data-license.txt",
+    "archiveLabel": "ARCHIVE / CITY VIEW",
+    "locationClaim": "Official KF1 collection site Muscatatuck Urban Training Center, Butlerville, Indiana; camera G300. Exact camera coordinates unverified.",
+    "provenanceLevel": "OFFICIAL_DATASET_SITE",
+    "bundleProvenanceLevel": "official-camera-location",
+    "exactCameraCoordinatesVerified": false,
+    "originalAssetKey": "meva/2018-03-11.11-55-04.12-00-04.school.G300.r13.avi",
+    "originalAssetUrl": "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-11/12/2018-03-11.11-55-04.12-00-04.school.G300.r13.avi",
+    "originalSha256": "a856f7cd2ddfa0ed56e43f3789e8550751e98ef0ceac28b78b19ff61155aa2b1",
+    "loopSha256": "15939f50ce667e2c22350704ee37b612553488abca6f5e45b01a82c9b12dbd1d",
+    "posterSha256": "5fd3cfac2e00e62f410036090247cc2899478d3d28680b9050fc196300cd1854",
+    "creditsSha256": "308c15948af0e5395bcc1a8a25caf3aafeabb833b4ec7c5961241c2875dd7edf",
+    "reviewedViewId": "meva-mutc-g300",
+    "reviewRef": "R377_INDEPENDENT_R378_ROOT_CANDIDATE_ACCEPTED_PENDING_RUNTIME",
+    "sourceCameraId": "G300",
+    "sourceWindow": {
+      "start": 60.06666666666667,
+      "end": 72.06666666666666
+    },
+    "loopNote": "Archived footage, not live. PTZ-capable shopkeeper camera, visually stationary in reviewed window, not permanently fixed hardware. Native frames1800–2159 inclusive,360frames at30fps; lastsourcePTS72.033333. Quiet archival exterior; sampled absence is not exhaustive. Native hard wrap, no dissolve/interpolation/generated freeze; no head tracking. Dataset-site-level location, not surveyed camera coordinates.",
+    "admissionManifestSha256": "6bc6d6e8a9d21fc3321a92aa3310636f29cea98abb1148623d292fecfb6da9a4"
   }
 ]

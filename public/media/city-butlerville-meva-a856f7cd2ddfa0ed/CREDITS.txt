@@ -1,0 +1,10 @@
+MEVA dataset by Kitware Inc. and IARPA.
+Camera: KF1 G300. Collection site: Muscatatuck Urban Training Center, Butlerville, Indiana. Exact camera coordinates unverified.
+Original: 2018-03-11.11-55-04.12-00-04.school.G300.r13.avi
+Source: https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-11/12/2018-03-11.11-55-04.12-00-04.school.G300.r13.avi
+License: Creative Commons Attribution 4.0 International (CC BY 4.0).
+License URL: https://creativecommons.org/licenses/by/4.0/
+Publisher license: https://raw.githubusercontent.com/Kitware/MEVID/main/MEVA-data-license.txt
+Modifications: source video frames 1800 through 2159 inclusive, 360 frames at native30fps; PTS60.066667 to72.066667 seconds end-exclusive (display rounded60.067-72.067). Last included frame PTS72.033333. Reset output clock to0; resized1920x1080 to960x540 preserving16:9; encoded H.264/yuv420p. Silent output; source probe reports no audio stream. Natural hard replay boundary, no dissolve, interpolation or generated freeze. Poster from first output frame.
+Quiet archival camera view. Sampling found no passing subject in selected window; this does not certify every-frame absence of people or guarantee an invisible loop seam. No head tracking attached.
+Camera model: shopkeeper PTZ (PTZ-capable). The sampled selected window has a visually stationary view; this is not a claim that the camera hardware cannot pan, tilt or zoom. Location is dataset-site-level provenance, not an individual-camera GPS determination.
