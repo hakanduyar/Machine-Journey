@@ -6,6 +6,21 @@ import {computeCrop} from '../../src/journey/geometry';
 const fixture=(keys:HeadTracking['tracks'][number]['keyframes']):HeadTracking=>({...PILOT_TRACKING,tracks:[{id:'fixture',keyframes:keys}]});
 const k=(t:number,visible=true)=>({t,cx:.5,cy:.4,size:.1,visible});
 
+it('Tokyo has one anonymous source-bound head only in the reviewed half-second to 2.5s interval',()=>{
+ const id='city-tokyo',d=trackingFor(id)!;
+ expect(d.videoSha256).toBe(crypto.createHash('sha256').update(fs.readFileSync(`public/media/${id}/loop.mp4`)).digest('hex'));
+ expect(d.tracks).toHaveLength(1);const tr=d.tracks[0];expect(tr.id).toBe('person-01');expect(tr.marker).toBeUndefined();
+ expect(tr.reviewedSpans).toEqual([{start:.5,end:2.5,reviewRef:'R330_ROOT_REVIEW_APPROVED_BOUNDED_TOKYO_HEAD_0_5_TO_2_5'}]);
+ expect(tr.keyframes.filter(k=>k.visible).map(k=>k.t)).toEqual([.5,.75,1,1.25,1.5,1.75,2,2.25,2.5]);
+ for(const t of [0,.499,2.501,5,20,21.084])expect(sampleHeadTracks(d,t)).toEqual([]);
+ for(const t of [.5,.75,1.25,1.5,2,2.5]){const keys=sampleHeadTracks(d,t);expect(keys).toHaveLength(1);expect(keys[0].size).toBe(12/720);expect(keys[0].marker).toBeUndefined();}
+ expect([1.25,1.5,1.75,2,2.25].map(t=>sampleHeadTracks(d,t)[0].cy)).toEqual([232,224,217.5,209.5,202.5].map(y=>y/720));
+ expect(d.occlusionPolygons).toBeUndefined();expect(tr.timedOcclusionPolygons).toBeUndefined();
+ const raw=JSON.parse(fs.readFileSync(`public/media/${id}/head-tracks.json`,'utf8'));
+ expect(raw.sourceProvenance.candidateSha256).toBe('204790f7c75a0d1afb68fee5f0d84136d8b2427275bc2ec1a8bf3c7a4e7d43db');
+ expect(raw.sourceProvenance.uncertaintyPixels).toBe(3);
+});
+
 it('Istanbul ferry has one source-bound compact cabin marker only during reviewed 6-9s',()=>{
  const id='city-istanbul-canal',d=trackingFor(id)!;
  expect(d.videoSha256).toBe('a01c56d9ec8694a90365691584347881fc12658559f97a7414271e1a66023e70');

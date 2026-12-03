@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "feedId": "city-tokyo",
+  "videoSha256": "665edf964a5fa48500e3a67d2bffc33b7205650863b52fe2d5e465db55989890",
+  "annotationSha256": "a28c8f3d5a4ad68087d43b6368326dc8a71b40c9cb13865f1052fdd677eeb822",
+  "sourceWidth": 1280,
+  "sourceHeight": 720,
+  "duration": 21.084,
+  "maxGapSeconds": 0.51,
+  "method": "Nine manually read native-frame head-centered keys at quarter-second steps; production-renderer overlay review. No detector or tracker runs.",
+  "reviewScope": "Root-reviewed single anonymous head track0.5–2.5s only. Small approximately9pixel head with3pixel manual uncertainty. All other times, all other people and the final tail-head crossfade remain UNKNOWN; no identity inference or whole-clip claim.",
+  "tracks": [
+    {
+      "id": "person-01",
+      "reviewedSpans": [
+        {
+          "start": 0.5,
+          "end": 2.5,
+          "reviewRef": "R330_ROOT_REVIEW_APPROVED_BOUNDED_TOKYO_HEAD_0_5_TO_2_5"
+        }
+      ],
+      "keyframes": [
+        {
+          "t": 0.4583333333333333,
+          "cx": 0.172265625,
+          "cy": 0.34930555555555554,
+          "size": 0.016666666666666666,
+          "visible": false
+        },
+        {
+          "t": 0.5,
+          "cx": 0.172265625,
+          "cy": 0.34930555555555554,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 0.75,
+          "cx": 0.169140625,
+          "cy": 0.3347222222222222,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 1,
+          "cx": 0.1640625,
+          "cy": 0.33125,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 1.25,
+          "cx": 0.161328125,
+          "cy": 0.32222222222222224,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 1.5,
+          "cx": 0.158203125,
+          "cy": 0.3111111111111111,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 1.75,
+          "cx": 0.153125,
+          "cy": 0.3020833333333333,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 2,
+          "cx": 0.14921875,
+          "cy": 0.29097222222222224,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 2.25,
+          "cx": 0.146484375,
+          "cy": 0.28125,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 2.5,
+          "cx": 0.14453125,
+          "cy": 0.27291666666666664,
+          "size": 0.016666666666666666,
+          "visible": true
+        },
+        {
+          "t": 2.5416666666666665,
+          "cx": 0.14453125,
+          "cy": 0.27291666666666664,
+          "size": 0.016666666666666666,
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "sourceProvenance": {
+    "candidateSha256": "204790f7c75a0d1afb68fee5f0d84136d8b2427275bc2ec1a8bf3c7a4e7d43db",
+    "reviewRef": "R330_ROOT_REVIEW_APPROVED_BOUNDED_TOKYO_HEAD_0_5_TO_2_5",
+    "nativeFrameRate": "24/1",
+    "nativeObservationCount": 9,
+    "firstNativeFrame": 12,
+    "lastNativeFrame": 60,
+    "timeBase": "1/12288",
+    "firstNativePts": 6144,
+    "lastNativePts": 30720,
+    "uncertaintyPixels": 3,
+    "coverageBoundaryKind": "BOUNDED_REVIEW_SCOPE_NOT_PRESENCE_OR_ABSENCE"
+  }
+}
