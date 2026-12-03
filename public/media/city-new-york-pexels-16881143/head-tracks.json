@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "feedId": "city-new-york-pexels-16881143",
   "videoSha256": "e80aeeadc393148ac011faf0a400d35e4f5136a57a3c384d22595f71d51f1b3a",
-  "annotationSha256": "c9e947b5b633b3880d7329cb2aea2dec89d0bf6238848cb967bb3b8b14742394",
+  "annotationSha256": "c3a6b522e2a95b7faa0679d828658c3f7ff189cdfd6d950e8e2618e66bd08f50",
   "sourceMediaUrl": "https://www.pexels.com/video/steam-rises-from-next-to-a-honda-cr-v-as-a-man-gardens-behind-a-fence-a-pedestrian-passes-by-and-the-new-york-court-building-rises-above-an-offramp-from-the-brooklyn-bridge-16881143/",
   "sourceWidth": 1280,
   "sourceHeight": 720,
   "duration": 10.5,
   "maxGapSeconds": 0.51,
-  "method": "Manual cabin anchors at 0.5s spacing; root-approved 1-4s keyframes preserved verbatim; 0-1s and 4-10s from independent root review of native-frame contacts and production overlay; bounded linear display interpolation, zero detector runs. Review contact times use exact native frame times n/24 seconds. No identity inference.",
-  "reviewScope": "Root-reviewed compact central windshield/cabin square on foreground stationary dark SUV, 0-10 seconds. The 10 second end is a conservative review scope, NOT a measured disappearance or dissolve onset. Time outside 0-10 seconds (including the 10.0-10.5s final region) is UNKNOWN, not vehicle absence. Not driver detection or whole-vehicle bounds; no person or identity inference; geometry unchanged from the 1-4s approval. Source steam stays left of the target and the passing pedestrian stays right of it in sampled frames; no foreground mask inferred.",
+  "method": "Manual cabin anchors at 0.5s spacing; root-approved 1-4s keyframes preserved verbatim; 0-1s and 4-10s from independent root review of native-frame contacts and production overlay; bounded linear display interpolation, zero detector runs. Review contact times use exact native frame times n/24 seconds. No identity inference. Person-01: Ten manually measured native-frame head keys; quarter-second source/production overlay review. No detector or tracker runs.",
+  "reviewScope": "Root-reviewed compact central windshield/cabin square on foreground stationary dark SUV, 0-10 seconds. The 10 second end is a conservative review scope, NOT a measured disappearance or dissolve onset. Time outside 0-10 seconds (including the 10.0-10.5s final region) is UNKNOWN, not vehicle absence. Not driver detection or whole-vehicle bounds; no identity inference for object-01; geometry unchanged from the 1-4s approval. Source steam stays left of the target and the passing pedestrian stays right of it in sampled frames; no foreground mask inferred. PERSON-01: Root-approved candidate 1.0–5.5s only. Before/after UNKNOWN; no hidden head inferred behind SUV; anonymous visible head/back-of-head only, no face identity or driver claim.",
   "geometryPolicy": {
     "marker": "vehicle-square",
     "target": "central windshield/cabin",
@@ -197,6 +197,102 @@
           "visible": false
         }
       ]
+    },
+    {
+      "id": "person-01",
+      "reviewedSpans": [
+        {
+          "start": 1,
+          "end": 5.5,
+          "reviewRef": "R298_ROOT_REVIEW_APPROVED_BOUNDED_PERSON_FOR_MIXED_SINGLE_SOURCE_IMPORT"
+        }
+      ],
+      "keyframes": [
+        {
+          "t": 0.9583333333333334,
+          "cx": 0.9765625,
+          "cy": 0.6347222222222222,
+          "size": 0.075,
+          "visible": false
+        },
+        {
+          "t": 1,
+          "cx": 0.9765625,
+          "cy": 0.6347222222222222,
+          "size": 0.075,
+          "visible": true
+        },
+        {
+          "t": 1.5,
+          "cx": 0.890625,
+          "cy": 0.6583333333333333,
+          "size": 0.06944444444444445,
+          "visible": true
+        },
+        {
+          "t": 2,
+          "cx": 0.8046875,
+          "cy": 0.6819444444444445,
+          "size": 0.06388888888888888,
+          "visible": true
+        },
+        {
+          "t": 2.5,
+          "cx": 0.73671875,
+          "cy": 0.7097222222222223,
+          "size": 0.058333333333333334,
+          "visible": true
+        },
+        {
+          "t": 3,
+          "cx": 0.675,
+          "cy": 0.7347222222222223,
+          "size": 0.05555555555555555,
+          "visible": true
+        },
+        {
+          "t": 3.5,
+          "cx": 0.61796875,
+          "cy": 0.7513888888888889,
+          "size": 0.05,
+          "visible": true
+        },
+        {
+          "t": 4,
+          "cx": 0.57109375,
+          "cy": 0.7611111111111111,
+          "size": 0.04583333333333333,
+          "visible": true
+        },
+        {
+          "t": 4.5,
+          "cx": 0.53046875,
+          "cy": 0.7680555555555556,
+          "size": 0.043055555555555555,
+          "visible": true
+        },
+        {
+          "t": 5,
+          "cx": 0.4984375,
+          "cy": 0.7833333333333333,
+          "size": 0.041666666666666664,
+          "visible": true
+        },
+        {
+          "t": 5.5,
+          "cx": 0.46875,
+          "cy": 0.7944444444444444,
+          "size": 0.03888888888888889,
+          "visible": true
+        },
+        {
+          "t": 5.541666666666667,
+          "cx": 0.46875,
+          "cy": 0.7944444444444444,
+          "size": 0.03888888888888889,
+          "visible": false
+        }
+      ]
     }
   ],
   "sourceProvenance": {
@@ -209,6 +305,35 @@
       "reviewRef": "R283_ROOT_REVIEW_APPROVED"
     },
     "coverageEndKind": "CONSERVATIVE_REVIEW_SCOPE_NOT_MEASURED_DISAPPEARANCE_ONSET",
-    "contactTiming": "exact native n/24"
+    "contactTiming": "exact native n/24",
+    "reviews": {
+      "object-01": {
+        "independentReviewSha256": "e4e117c156d5564397cb3562b07707b5e3803103248a6a6f9105d2444aa8de32",
+        "candidateSha256": "9a63379e6beae76254117d656319ca7d27a86dab8e13f9db078d5041c83b41e0",
+        "reviewDecision": "APPROVED_BOUNDED_EXTENSION_0_TO_10_SECONDS",
+        "previousApprovedSpan": {
+          "start": 1,
+          "end": 4,
+          "reviewRef": "R283_ROOT_REVIEW_APPROVED"
+        },
+        "coverageEndKind": "CONSERVATIVE_REVIEW_SCOPE_NOT_MEASURED_DISAPPEARANCE_ONSET",
+        "contactTiming": "exact native n/24"
+      },
+      "person-01": {
+        "candidateSha256": "02acc968f7070c1a37934f82f794f09b540bd3ddb5f41be5fb67d9577379ffa6",
+        "reviewDecision": "APPROVED_BOUNDED_PERSON_FOR_MIXED_SINGLE_SOURCE_IMPORT",
+        "reviewer": "root",
+        "measurementsSha256": "e60878e7de32dac64e248f666b3d1b99ae2386d97dc4b2915b10de2b7a2b23ce",
+        "span": {
+          "start": 1,
+          "end": 5.5
+        }
+      }
+    },
+    "measurementsSha256": {
+      "object-01": "c9e947b5b633b3880d7329cb2aea2dec89d0bf6238848cb967bb3b8b14742394",
+      "person-01": "e60878e7de32dac64e248f666b3d1b99ae2386d97dc4b2915b10de2b7a2b23ce"
+    },
+    "annotationSha256Rule": "sha256 of combined-measurements.json (private, per-track measurement artifacts)"
   }
 }
