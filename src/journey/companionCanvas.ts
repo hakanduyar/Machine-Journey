@@ -167,7 +167,6 @@ const PAINT: Record<Role, (c: Ctx, W: number, H: number, d: CompanionDraw, t: nu
 type RPaint = (c: Ctx, W: number, H: number, d: CompanionDraw, t: number, p: FeedParams) => void;
 const FAINT = 'rgba(233,240,242,0.14)';
 const FILL = (a: number) => `rgba(140,210,225,${a.toFixed(3)})`;
-const TAU_ = (x: number) => x * Math.PI * 2;
 /** Shared frame: heading + honest tag + DEMO box + thin rule + footer; returns the content box. */
 function frame(c: Ctx, W: number, H: number, title: string, _tag: string, foot: string) {
   backing(c, W, H); const fs = Math.min(H * 0.1, W * 0.06); const x = W * 0.04;
@@ -201,24 +200,25 @@ const RECIPE_PAINT: Record<Exclude<Recipe, 'classic'>, readonly [RPaint, RPaint]
       vline(c, f.x + sx * f.w, f.y - 4, f.y + f.h + 4, 2);
     },
     (c, W, H, d, t, p) => {
-      const f = frame(c, W, H, 'ZONE TRACK', '', `${d.feedLabel} · ${d.city.name}`); const tt = t + p.phase; const bw = f.w * 0.64;
-      c.strokeStyle = FAINT; c.lineWidth = 1; c.strokeRect(f.x, f.y, bw, f.h);
-      for (let i = 0; i < 3; i++) {
-        const w = bw * (0.14 + 0.1 * unit(p.seed, i)); const h = f.h * (0.28 + 0.2 * unit(p.seed, i + 9));
-        const x = f.x + (bw - w) * (0.5 + 0.5 * Math.sin(TAU_(tt / (6 + i * 2.3) + unit(p.seed, i + 3))));
-        const y = f.y + (f.h - h) * (0.5 + 0.5 * Math.sin(TAU_(tt / (7 + i * 1.7) + unit(p.seed, i + 5))));
-        c.fillStyle = FILL(0.06); c.fillRect(x, y, w, h); brackets(c, x, y, w, h, Math.min(w, h) * 0.3); put(c, `ZN-${i + 1}`, x, y - 4, f.fs * 0.7, DIM, w);
-      }
-      const rx = f.x + f.w * 0.69; const lux = Math.round(40 + 55 * noiseAt(p.seed, tt * 0.4));
-      const rows: [string, string][] = [['FRAME', String(counterAt(tt, 1000 + Math.floor(p.a * 800), 1 / 25))], ['LUX', `${lux}`], ['MOTION', `${Math.round(100 * activityAt(p.seed, 1, tt))}`], ['ZONES', '3']];
-      const rh = f.h / rows.length; const ls = Math.min(f.fs * 0.75, rh * 0.3); const vs = Math.min(f.fs * 1.15, rh * 0.5); // row-local type: label + value always fit inside their own row
-      rows.forEach(([k, v], i) => { const y0 = f.y + i * rh; put(c, k, rx, y0 + ls, ls, DIM, f.w * 0.3); put(c, v, rx, y0 + ls + vs * 1.1, vs, INK, f.w * 0.3, '600 '); });
+      // Catalog facts, not measurements inferred from the video. A paper record contrasts with the scan grid.
+      backing(c, W, H, true); const x = W * 0.055; const fs = Math.min(H * 0.085, W * 0.055);
+      head(c, 'CAMERA RECORD', '', x, H * 0.16, fs * 1.1, W * 0.78, true); demo(c, W, fs * 0.75, true);
+      const rows: [string, string][] = [['CITY', d.city.name], ['COUNTRY', d.city.country], ['COLLECTION', d.city.source], ['RECORD', d.feedId ?? d.feedLabel]];
+      const rh = H * 0.175;
+      rows.forEach(([label, value], i) => {
+        const y = H * 0.27 + i * rh;
+        put(c, label, x, y, fs * 0.58, PAPER_DIM, W * 0.88);
+        put(c, value, x, y + fs * 1.18, fs * 0.84, PAPER_INK, W * 0.88, '600 ');
+        c.strokeStyle = 'rgba(27,34,38,0.18)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + rh * 0.78); c.lineTo(W - x, y + rh * 0.78); c.stroke();
+      });
+      c.fillStyle = PAPER_DIM; c.fillRect(x, H * 0.965, (W - 2 * x) * tri((t + p.phase) / 9), 2);
+
     },
   ],
   // synthetic spectrum bars with peak hold / scrolling waterfall (generated, never recorded audio)
   spectrum: [
     (c, W, H, d, t, p) => {
-      const f = frame(c, W, H, 'SPECTRUM', '', `${d.feedLabel} · ${d.city.name}`); const n = 20 + Math.floor(p.a * 20); const tt = t + p.phase; const bw = f.w / n;
+      const f = frame(c, W, H, 'SPECTRUM', '', `GENERATED AUDIO · ${d.city.name}`); const n = 20 + Math.floor(p.a * 20); const tt = t + p.phase; const bw = f.w / n;
       for (let k = 0; k < n; k++) {
         const v = spectrumAt(p.seed, k, n, tt); let pk = v; for (let j = 1; j <= 8; j++) pk = Math.max(pk, spectrumAt(p.seed, k, n, tt - j * 0.12) - j * 0.012);
         const x = f.x + k * bw + 1; const bwi = Math.max(1, bw - 2);
@@ -241,13 +241,19 @@ const RECIPE_PAINT: Record<Exclude<Recipe, 'classic'>, readonly [RPaint, RPaint]
   // movement count graph / uneven zone histogram with a sweeping highlight
   activity: [
     (c, W, H, d, t, p) => {
-      const f = frame(c, W, H, 'MOVEMENT COUNT', '', `${d.feedLabel} · ${d.city.name}`); const tt = t + p.phase; const gw = f.w * 0.72; const N = 56; const step = p.a > 0.5;
-      c.strokeStyle = FAINT; c.lineWidth = 1; for (let i = 0; i <= 4; i++) { c.beginPath(); c.moveTo(f.x, f.y + (f.h * i) / 4); c.lineTo(f.x + gw, f.y + (f.h * i) / 4); c.stroke(); }
-      c.beginPath(); let py = 0; let ly = 0;
-      for (let i = 0; i <= N; i++) { const x = f.x + (i / N) * gw; const y = f.y + f.h - activityAt(p.seed, i / N, tt) * f.h; if (i === 0) c.moveTo(x, y); else { if (step) c.lineTo(x, py); c.lineTo(x, y); } py = y; ly = y; }
-      c.strokeStyle = CYAN; c.lineWidth = 2; c.stroke(); c.fillStyle = INK; c.fillRect(f.x + gw - 3, ly - 3, 6, 6);
-      put(c, 'COUNT / MIN', f.x + gw + 14, f.y + f.fs, f.fs * 0.75, DIM, f.w * 0.26);
-      put(c, String(Math.round(60 + 500 * activityAt(p.seed, 1, tt))), f.x + gw + 14, f.y + f.fs * 3.4, f.fs * 2.2, INK, f.w * 0.26, '600 ');
+      const f = frame(c, W, H, 'TRAFFIC COUNTER', '', `MODELLED ACTIVITY · ${d.city.name}`); const tt = t + p.phase;
+      const value = Math.round(60 + 500 * activityAt(p.seed, 1, tt));
+      put(c, String(value), f.x, f.y + f.h * 0.48, Math.min(f.h * 0.56, f.w * 0.28), INK, f.w * 0.7, '600 ');
+      put(c, 'COUNT / MIN', f.x + f.w * 0.65, f.y + f.h * 0.35, f.fs * 0.67, DIM, f.w * 0.34);
+      const y0 = f.y + f.h * 0.66; const gh = f.h * 0.29;
+      c.strokeStyle = FAINT; c.lineWidth = 1; c.beginPath(); c.moveTo(f.x, y0 + gh); c.lineTo(f.x + f.w, y0 + gh); c.stroke();
+      c.beginPath();
+      for (let i = 0; i <= 56; i++) {
+        const x = f.x + (i / 56) * f.w; const y = y0 + gh * (1 - activityAt(p.seed, i / 56, tt));
+        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.strokeStyle = CYAN; c.lineWidth = 2; c.stroke();
+
     },
     (c, W, H, d, t, p) => {
       const f = frame(c, W, H, 'ACTIVITY BY ZONE', '', `${d.feedLabel} · ${d.city.name}`); const bins = cuts(p.seed + 2, 7 + Math.floor(p.c * 6)); const tt = t + p.phase; const sweep = tri(tt / 6);
