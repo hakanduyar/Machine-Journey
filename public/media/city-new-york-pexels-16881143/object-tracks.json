@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "feedId": "city-new-york-pexels-16881143",
+  "videoSha256": "e80aeeadc393148ac011faf0a400d35e4f5136a57a3c384d22595f71d51f1b3a",
+  "annotationSha256": "cc78e3ec3242482c500984ce254d4806b4561b5f804f2bafa8bd5a55866c45e1",
+  "sourceMediaUrl": "https://www.pexels.com/video/steam-rises-from-next-to-a-honda-cr-v-as-a-man-gardens-behind-a-fence-a-pedestrian-passes-by-and-the-new-york-court-building-rises-above-an-offramp-from-the-brooklyn-bridge-16881143/",
+  "sourceWidth": 1280,
+  "sourceHeight": 720,
+  "duration": 10.5,
+  "maxGapSeconds": 0.51,
+  "method": "Seven individually source-checked and root-reviewed manual cabin anchors at0.5second spacing; bounded linear display interpolation, zero automated tracker/detector runs. No identity inference.",
+  "reviewScope": "Root-reviewed compact central windshield/cabin square on foreground stationary dark SUV, 1-4 seconds only. Not driver detection or whole-vehicle bounds; no person or identity inference. Time outside the reviewed span is UNKNOWN, not vehicle absence. Source steam stays left of the target in sampled frames; no foreground mask inferred.",
+  "geometryPolicy": {
+    "marker": "vehicle-square",
+    "target": "central windshield/cabin",
+    "sizeRatioOfShorterBound": 0.85,
+    "sourceEnvelopePx": {
+      "width": 200,
+      "height": 58
+    },
+    "uncertaintyPx": 3
+  },
+  "tracks": [
+    {
+      "id": "object-01",
+      "marker": "vehicle-square",
+      "reviewedSpans": [
+        {
+          "start": 1,
+          "end": 4,
+          "reviewRef": "R283_ROOT_REVIEW_APPROVED"
+        }
+      ],
+      "keyframes": [
+        {
+          "t": 0.9583333333333334,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": false
+        },
+        {
+          "t": 1,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 1.5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 2,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 2.5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 3,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 3.5,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 4,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": true
+        },
+        {
+          "t": 4.041666666666667,
+          "cx": 0.3828125,
+          "cy": 0.8458333333333333,
+          "size": 0.06847222222222221,
+          "visible": false
+        }
+      ]
+    }
+  ],
+  "sourceProvenance": {
+    "independentReviewSha256": "b1778906a8de3a286985a86a67519c90dbd4001964ebfbff63bb3519ff0b80fb",
+    "candidateSha256": "c6e6308731f51daaa4a89b85526b99ed3722d257f516720eb7d585b4085b3ff2",
+    "reviewDecision": "APPROVED_BOUNDED_SOURCE_GEOMETRY_FOR_IMPORT"
+  }
+}
