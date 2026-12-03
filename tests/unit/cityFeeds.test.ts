@@ -81,7 +81,7 @@ describe('additional approved city clips (data-driven catalog expansion)', () =>
       const city = ALL_CITIES.find((c) => c.id === m.cityId);
       expect(city, `${String(m.cityId)} is an existing city`).toBeTruthy();
       // an official place's extra clip carries official source locality; every stock city's is the publisher-named place
-      expect(m.provenanceLevel).toBe(['city-butlerville-meva-e00f38fcfeed15f3', 'city-butlerville-meva-6ca7fe9c563418d9', 'city-butlerville-meva-a856f7cd2ddfa0ed'].includes(String(m.feedId)) ? 'OFFICIAL_DATASET_SITE' : city!.verified ? 'OFFICIAL_SOURCE_LOCALITY' : 'STOCK_PUBLISHER_LOCATION');
+      expect(m.provenanceLevel).toBe(['city-butlerville-meva-e00f38fcfeed15f3', 'city-butlerville-meva-6ca7fe9c563418d9', 'city-butlerville-meva-a856f7cd2ddfa0ed', 'city-butlerville-meva-16b5d242ec265807'].includes(String(m.feedId)) ? 'OFFICIAL_DATASET_SITE' : city!.verified ? 'OFFICIAL_SOURCE_LOCALITY' : 'STOCK_PUBLISHER_LOCATION');
       expect(m.exactCameraCoordinatesVerified).toBe(false);
       expect(String(m.feedId)).toMatch(/^city-[a-z0-9-]+$/);
       expect(CORE_IDS).not.toContain(m.feedId);
@@ -116,7 +116,7 @@ describe('additional approved city clips (data-driven catalog expansion)', () =>
     expect(cityFeedIds(CITIES.find((c) => c.id === 'butlerville'))).toEqual([
       'm01', 'm02', 'm06', 'parking-walk', 'm03', 'm07', 'covered-road', 'm04', 'm05', 'city-butlerville-school-hall', 'city-butlerville-cafe',
       'city-butlerville-stairwell', 'city-butlerville-classroom', 'city-butlerville-courtyard', 'city-butlerville-bus-interior',
-      'city-butlerville-gym-reverse', 'city-butlerville-stair-corridor', 'city-butlerville-roadside', 'city-butlerville-upper-stairwell', 'city-butlerville-meva-e00f38fcfeed15f3', 'city-butlerville-meva-6ca7fe9c563418d9', 'city-butlerville-meva-a856f7cd2ddfa0ed', 'city-butlerville-event-6be3a62539fcd5e7e29c', 'city-butlerville-event-5b53880db45458d170a8', 'city-butlerville-event-aa4fd544b8e12da53881', 'city-butlerville-event-42b9a7d07894762477da', 'city-butlerville-event-788995c15491e2f58728', 'city-butlerville-event-0cb69d3407458efbd9cb', 'city-butlerville-event-7d31316b3ce1c2c82ffc', 'city-butlerville-event-0be6b9181c39c2a7d918', 'city-butlerville-event-dfdbfd1a0a68b6f25919', 'city-butlerville-event-0e5edab9c311666c7614', 'city-butlerville-event-44b798b1828557f48ec7', 'city-butlerville-event-88f4d0809693f54eeb25', 'city-butlerville-event-7d22021afd528fd44780']);
+      'city-butlerville-gym-reverse', 'city-butlerville-stair-corridor', 'city-butlerville-roadside', 'city-butlerville-upper-stairwell', 'city-butlerville-meva-e00f38fcfeed15f3', 'city-butlerville-meva-6ca7fe9c563418d9', 'city-butlerville-meva-a856f7cd2ddfa0ed', 'city-butlerville-meva-16b5d242ec265807', 'city-butlerville-event-6be3a62539fcd5e7e29c', 'city-butlerville-event-5b53880db45458d170a8', 'city-butlerville-event-aa4fd544b8e12da53881', 'city-butlerville-event-42b9a7d07894762477da', 'city-butlerville-event-788995c15491e2f58728', 'city-butlerville-event-0cb69d3407458efbd9cb', 'city-butlerville-event-7d31316b3ce1c2c82ffc', 'city-butlerville-event-0be6b9181c39c2a7d918', 'city-butlerville-event-dfdbfd1a0a68b6f25919', 'city-butlerville-event-0e5edab9c311666c7614', 'city-butlerville-event-44b798b1828557f48ec7', 'city-butlerville-event-88f4d0809693f54eeb25', 'city-butlerville-event-7d22021afd528fd44780']);
   });
 });
 

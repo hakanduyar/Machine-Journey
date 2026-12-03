@@ -1465,5 +1465,34 @@
     },
     "loopNote": "Archived footage, not live. PTZ-capable shopkeeper camera, visually stationary in reviewed window, not permanently fixed hardware. Native frames1800–2159 inclusive,360frames at30fps; lastsourcePTS72.033333. Quiet archival exterior; sampled absence is not exhaustive. Native hard wrap, no dissolve/interpolation/generated freeze; no head tracking. Dataset-site-level location, not surveyed camera coordinates.",
     "admissionManifestSha256": "6bc6d6e8a9d21fc3321a92aa3310636f29cea98abb1148623d292fecfb6da9a4"
+  },
+  {
+    "cityId": "butlerville",
+    "city": "butlerville",
+    "feedId": "city-butlerville-meva-16b5d242ec265807",
+    "source": "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-11/16/2018-03-11.16-20-00.16-25-00.bus.G509.r13.avi",
+    "credit": "MEVA dataset, Kitware Inc. / IARPA",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://mevadata.org/resources/MEVA-data-license.txt",
+    "archiveLabel": "ARCHIVE / CITY VIEW",
+    "locationClaim": "Official KF1 collection site Muscatatuck Urban Training Center, Butlerville, Indiana; camera G509 March exterior placement. Official metadata identifies a later indoor placement in May. Exact camera coordinates unverified.",
+    "provenanceLevel": "OFFICIAL_DATASET_SITE",
+    "bundleProvenanceLevel": "official-camera-location",
+    "exactCameraCoordinatesVerified": false,
+    "originalAssetKey": "meva/2018-03-11.16-20-00.16-25-00.bus.G509.r13.avi",
+    "originalAssetUrl": "https://mevadata-public-01.s3.amazonaws.com/drops-123-r13/2018-03-11/16/2018-03-11.16-20-00.16-25-00.bus.G509.r13.avi",
+    "originalSha256": "16b5d242ec26580733600d5af5bdbf62edee5b2c19c2c44b71bec85cfd56b591",
+    "loopSha256": "8d48d9a0caef07e9353a8a6f3e32b96be002f69a84f14cb918ba3ad82367a014",
+    "posterSha256": "fd694b9c0f9c0edf5148f2bf7ae5e2c9ded04c26b979ec6668f006d6289b27eb",
+    "creditsSha256": "aeec7fb6e5bcb5e8ab07a4fd24720e040036cbad0257985fa445511b976dac74",
+    "reviewedViewId": "meva-mutc-g509-march-exterior",
+    "reviewRef": "R394_INDEPENDENT_R392_ROOT_CANDIDATE_ACCEPTED_PENDING_RUNTIME",
+    "sourceCameraId": "G509",
+    "sourceWindow": {
+      "start": 75.06666666666666,
+      "end": 105.06666666666666
+    },
+    "loopNote": "Archived footage, not live. G509 March exterior placement; official metadata records May indoor relocation. Visually stationary frontal outdoor stairwell with a complete two-way passage. Native frames2250–3149 inclusive,900frames at30fps,30seconds; sourcePTS75.0666666667–105.0666666667 exclusive end, lastPTS105.0333333333. Resize1920x1072 to960x536 preserves aspect. Natural forward hard wrap, no blending/reversal/generated frames; no head tracking. Dataset-site-level location, exact camera coordinates unverified.",
+    "admissionManifestSha256": "e0cc06397bfebfe314b51c7e737e09471d0fffe62d7dc53dcde0cd430c9d4d46"
   }
 ]
