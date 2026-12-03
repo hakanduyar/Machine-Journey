@@ -225,3 +225,8 @@ it('G420 March13 preserves three reviewed people and unknown entry/exit interval
  for(let i=0;i<3;i++){const one={...d,tracks:[d.tracks[i]]},[a,b]=intervals[i];for(const n of [a-.01,b+.01,b+1])expect(sampleHeadTracks(one,n/24)).toEqual([]);expect(sampleHeadTracks(one,b/24)).toHaveLength(1);}
  expect(d.tracks.map(t=>t.timedOcclusionPolygons!.map(w=>[w.start*24,w.end*24]))).toEqual([[[196,220],[400,491]],[[444,453]],[[330,342],[516,527]]]);
 });
+
+it('upper stairwell source-bound continuation preserves reviewed gap on public renderer',()=>{
+ const d=trackingFor('city-butlerville-upper-stairwell')!;parseHeadTracking(d);expect(d.tracks).toHaveLength(2);expect(d.videoSha256).toBe(crypto.createHash('sha256').update(fs.readFileSync('public/media/city-butlerville-upper-stairwell/loop.mp4')).digest('hex'));
+ const p={...d,tracks:[d.tracks[1]]};for(const t of [8.625,14.125,14.75,19.25,19.75])expect(sampleHeadTracks(p,t)).toHaveLength(1);for(const t of [8.5,14.126,14.5,14.749,19.751,19.875])expect(sampleHeadTracks(p,t)).toHaveLength(0);
+});

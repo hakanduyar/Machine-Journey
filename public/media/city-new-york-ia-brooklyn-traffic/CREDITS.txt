@@ -1,0 +1,7 @@
+NYC Traffic Time Lapse 2 (Brooklyn)
+Creator: Jeffrey Beach (Beachfront Productions)
+Source: https://archive.org/details/NycTrafficTimeLapse2
+Creator page: https://www.beachfrontbroll.com/2013/01/2freenyctrafficclips.html
+License: Creative Commons Attribution 3.0 Unported
+https://creativecommons.org/licenses/by/3.0/
+Modifications: forward trim of native frames 16-212 inclusive (197 frames at 23.976 fps, approximately 8.21655 seconds), resized to 1280x720, H.264 recompression, audio removed. No frame blending, interpolation or reversal.

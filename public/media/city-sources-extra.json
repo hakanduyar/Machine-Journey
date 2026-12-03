@@ -1367,5 +1367,37 @@
     "reviewRef": "R124 independent corrected media review",
     "loopNote": "Archived footage, not live. Stabilized waterfront skyline. Muted 18.64-second archived loop with a 0.48-second blend; slight residual vertical wobble and blend softness. Distinct from highway and sports-court skyline viewpoints.",
     "admissionManifestSha256": "eaa6c58ddaf65b9399a53fd50a3ace55e04e2cd95f0620c682ecc024301602f7"
+  },
+  {
+    "cityId": "new-york",
+    "city": "new-york",
+    "feedId": "city-new-york-ia-brooklyn-traffic",
+    "source": "https://archive.org/details/NycTrafficTimeLapse2",
+    "credit": "Jeffrey Beach (Beachfront Productions)",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "archiveLabel": "ARCHIVE / TIMELAPSE",
+    "locationClaim": "Creator identifies the daytime NYC traffic clip as Brooklyn; exact street and camera coordinates unverified.",
+    "provenanceLevel": "STOCK_PUBLISHER_LOCATION",
+    "exactCameraCoordinatesVerified": false,
+    "originalAssetKey": "archive.org/NycTrafficTimeLapse2/NycTraffic2H264.mp4",
+    "originalAssetUrl": "https://archive.org/download/NycTrafficTimeLapse2/NycTraffic2H264.mp4",
+    "originalSha256": "b720c95ea692efa3f7dca1f93c7333b93dc96d73bcac0a7e2a430bb6f05af26f",
+    "loopSha256": "4404c5e59e992d067926c17dd90abf4ab7db705d88b717e330f945528b642a94",
+    "posterSha256": "ea12b29c369c1274b84df14ce03bc5f9023268534803daa0e5f956d0a2cebb6a",
+    "creditsSha256": "998e0deeb0d0e32e94c661a1ff11797a0806947f2ab0d74ee6b30cf0000d935d",
+    "reviewedViewId": "new-york-brooklyn-ground-level-day-traffic",
+    "reviewRef": "review-nyc-brooklyn-traffic-20261203",
+    "admissionManifestSha256": "de969e00fa8365ef70b9c88f5563f58291c56c87df756a551b35586abb8c4ba7",
+    "creatorPageUrl": "https://www.beachfrontbroll.com/2013/01/2freenyctrafficclips.html",
+    "sourceWindow": {
+      "startFrame": 16,
+      "endFrameExclusive": 213,
+      "fps": 23.976
+    },
+    "derivativeChanges": "Forward trim source native frames 16 through 212 inclusive, scale and H.264 transcode; no audio.",
+    "loopNote": "Archived footage, not live. Fixed ground-level Brooklyn traffic timelapse, 197 forward frames; no frame blending, interpolation or reversal. Motion-blurred traffic and a visible vehicle discontinuity at the loop wrap; not certified seamless.",
+    "trackingStatus": "NOT_REVIEWED",
+    "trackingCoverage": "UNKNOWN: tiny motion-blurred timelapse subjects; no human head annotations admitted."
   }
 ]
