@@ -24,7 +24,7 @@ describe('recordingManifest (legacy and reviewed imported views)', () => {
   });
 
   it('owns exactly the feeds each city owns (CITIES), all playable in ALL_FEEDS', () => {
-    expect(ACTIVE_RECORDING_COUNTS).toEqual({ physicalViews: 83, recordings: 96, eventRecordings: 13 });
+    expect(ACTIVE_RECORDING_COUNTS).toEqual({ physicalViews: 84, recordings: 97, eventRecordings: 13 });
     const ids = new Set(ALL_FEEDS.map((f) => f.id));
     for (const city of CITIES) {
       const got = manifestCandidatesFor(city.id).map((c) => c.feedId).sort();
@@ -50,7 +50,7 @@ describe('recordingManifest (legacy and reviewed imported views)', () => {
     expect(meva.map((c) => c.reviewedView!.viewId).sort()).toEqual([
       'butlerville-g505-canopy-driveway', 'butlerville-g508-corridor-stair', 'butlerville-meva-g301-dock', 'butlerville-meva-g326', 'butlerville-meva-g328', 'butlerville-meva-g330-gymnasium', 'butlerville-meva-g341',
       'butlerville-meva-g421-cafe', 'butlerville-meva-g423-school-hall', 'butlerville-meva-g424', 'butlerville-meva-g436-road-junction',
-      'butlerville-meva-g505-canopy-roadside', 'butlerville-meva-g639-passage', 'meva-mutc-g299', 'meva-mutc-g329', 'meva-mutc-g331', 'meva-mutc-g340', 'meva-mutc-g419', 'meva-mutc-g420', 'meva-mutc-g508', 'meva-mutc-g638']);
+      'butlerville-meva-g505-canopy-roadside', 'butlerville-meva-g639-passage', 'meva-mutc-g299', 'meva-mutc-g300', 'meva-mutc-g329', 'meva-mutc-g331', 'meva-mutc-g340', 'meva-mutc-g419', 'meva-mutc-g420', 'meva-mutc-g508', 'meva-mutc-g638']);
     // full source file URLs/keys (never loop hashes); camera ids come from the source file names
     for (const [feed, cam] of [['m03', 'G301'], ['m07', 'G639'], ['covered-road', 'G505']] as const) {
       const c = meva.find((x) => x.feedId === feed)!;
@@ -58,7 +58,7 @@ describe('recordingManifest (legacy and reviewed imported views)', () => {
       expect(c.originalAssetKey).toContain(`.${cam}.`);
       expect(c.originalSha256).toBeUndefined();
     }
-    expect(manifestCandidatesFor('butlerville')).toHaveLength(34);
+    expect(manifestCandidatesFor('butlerville')).toHaveLength(35);
     // original hashes only where the packet declares the SOURCE .avi hash (never a loop hash); G507 (hold) is absent
     const withHash = ['m04', 'm05', 'city-butlerville-school-hall', 'city-butlerville-cafe', 'city-butlerville-stairwell', 'city-butlerville-classroom', 'city-butlerville-courtyard', 'city-butlerville-bus-interior',
       'city-butlerville-gym-reverse', 'city-butlerville-stair-corridor', 'city-butlerville-roadside', 'city-butlerville-upper-stairwell'];
