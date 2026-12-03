@@ -1,0 +1,9 @@
+Title: "Noise afterwards" silent shot at the Bosphorus.webm
+Creator: Müteferrika
+Source: https://commons.wikimedia.org/wiki/File:%22Noise_afterwards%22_silent_shot_at_the_Bosphorus.webm
+Original media: https://upload.wikimedia.org/wikipedia/commons/7/71/%22Noise_afterwards%22_silent_shot_at_the_Bosphorus.webm
+Original creator publication: https://www.youtube.com/watch?v=CWX5vQzoU44
+License: CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+Commons license review: Explicit, 4 November 2017.
+Changes: Source frames 750 through 1349 inclusive (PTS 25.028 through 45.015 seconds), constant letterbox removed with crop 1920x816 at x0 y132, picture resized to1280x544, audio removed, H264 encoded; continuous forward playback and natural hard cut wrap; no dissolve, freeze, reverse or stabilization.
+Location: Creator describes seaside Bosphorus, Istanbul. Exact camera coordinates UNKNOWN; not an official surveillance feed. Archived footage, not live.

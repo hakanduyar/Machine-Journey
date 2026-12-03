@@ -65,6 +65,32 @@ test('Commons accepts a literal comma in the real filename with exact MD5/source
  const applied=await importBundle({...f.opts,apply:true}),rows=JSON.parse(await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json'),'utf8'));
  assert.equal(applied.added,1);assert.equal(rows[0].originalAssetKey,'commons/'+name);assert.equal(rows[0].commons.fileTitle,'File:'+name);
 });
+test('Commons CC BY 3.0 quoted metadata preserves exact binding and attribution without entering filesystem names',async t=>{
+ const f=await commonsFixture(t),name='Bosphorus_"fixture_view".webm',encoded=encodeURIComponent(name),md5=crypto.createHash('md5').update(name).digest('hex'),licenseUrl='https://creativecommons.org/licenses/by/3.0/';
+ Object.assign(f.item,{key:'commons:'+name,source:'https://commons.wikimedia.org/wiki/File:'+encoded,originalMedia:`https://upload.wikimedia.org/wikipedia/commons/${md5[0]}/${md5.slice(0,2)}/${encoded}`,license:'CC BY 3.0',licenseUrl});
+ Object.assign(f.item.commons,{fileTitle:'File:'+name,derivativeLicense:'CC BY 3.0',derivativeLicenseUrl:licenseUrl,derivativeChanges:'Excerpt, muted, resized and boundary dissolve; derivative CC BY 3.0.'});
+ const setCredits=async()=>{const credit=[f.item.source,f.item.originalMedia,f.item.licenseUrl,f.item.commons.author,f.item.commons.derivativeChanges].join('\n');await fs.writeFile(path.join(f.opts.bundleDir,'CREDITS.txt'),credit);f.item.creditsSha256=digest(credit);await f.save();};
+ await setCredits();const base=structuredClone(f.item);
+ for(const patch of [
+  {licenseUrl:'https://creativecommons.org/licenses/by/4.0/'},
+  {licenseUrl:'https://creativecommons.org/licenses/by/3.0'},
+  {commons:{...base.commons,derivativeLicenseUrl:'https://creativecommons.org/licenses/by/4.0/'}},
+  {commons:{...base.commons,derivativeLicense:'CC BY-SA 4.0'}},
+  ...['../"view".webm','folder/"view".webm','folder\\"view".webm','view\n"name".webm','view\u0000"name".webm','%2e%2e%2f"view".webm'].map(value=>({key:'commons:'+value})),
+  {source:base.source.replace(encoded,encodeURIComponent('Other_"view".webm'))},
+  {originalMedia:base.originalMedia.replace(`/${md5[0]}/${md5.slice(0,2)}/`,'/0/00/')},
+  {originalMedia:base.originalMedia.replace('upload.wikimedia.org','evil.example')},
+  {commons:{...base.commons,fileTitle:'File:Other_"view".webm'}}
+ ]){Object.assign(f.item,structuredClone(base),patch);await setCredits();await assert.rejects(importBundle({...f.opts,apply:true}));assert.deepEqual(await fs.readdir(path.join(f.opts.root,'public/media')),['city-sources-extra.json']);}
+ Object.assign(f.item,structuredClone(base));await setCredits();
+ const goodCredits=await fs.readFile(path.join(f.opts.bundleDir,'CREDITS.txt'),'utf8');
+ for(const required of [f.item.source,f.item.originalMedia,licenseUrl,f.item.commons.author,f.item.commons.derivativeChanges]){
+  const bad=goodCredits.replace(required,'omitted');await fs.writeFile(path.join(f.opts.bundleDir,'CREDITS.txt'),bad);f.item.creditsSha256=digest(bad);await f.save();await assert.rejects(importBundle({...f.opts,apply:true}),/credits mismatch/);
+ }
+ await setCredits();const dry=await importBundle(f.opts),applied=await importBundle({...f.opts,apply:true}),row=JSON.parse(await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json'),'utf8'))[0];
+ assert.deepEqual(applied.feedIds,dry.feedIds);assert.equal(applied.filesWritten,4);assert.match(row.feedId,/^city-tokyo-commons-[a-f0-9]{16}$/);assert.equal(row.originalAssetKey,'commons/'+name);assert.equal(row.commons.fileTitle,'File:'+name);assert.equal(row.license,'CC BY 3.0');assert.equal(row.licenseUrl,licenseUrl);assert.equal(row.commons.derivativeLicense,'CC BY 3.0');assert.equal(row.commons.derivativeLicenseUrl,licenseUrl);
+ assert.deepEqual((await fs.readdir(path.join(f.opts.root,'public/media',row.feedId))).sort(),['CREDITS.txt','loop.mp4','poster.jpg']);assert.equal((await importBundle({...f.opts,apply:true})).filesWritten,0);
+});
 test('Commons original and source aliases rejected across cities',async t=>{const f=await commonsFixture(t);for(const record of [{originalAssetUrl:f.item.originalMedia},{originalSha256:f.item.originalSha256},{provenance:{sourceUrl:f.item.source}}])await assert.rejects(importBundle({...f.opts,baselineData:{cities:[{id:'tokyo'}],records:[{feedId:'existing',cityId:'paris',...record}]}}),/alias collision/);});
 
 test('Commons credit file rejects local file URIs before write',async t=>{const f=await commonsFixture(t);const file=path.join(f.opts.bundleDir,'CREDITS.txt'),text=await fs.readFile(file,'utf8')+'\nfile:C:/private';await fs.writeFile(file,text);f.item.creditsSha256=digest(text);await f.save();await assert.rejects(importBundle({...f.opts,apply:true}),/private or missing credits/);});

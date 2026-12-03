@@ -1494,5 +1494,42 @@
     },
     "loopNote": "Archived footage, not live. G509 March exterior placement; official metadata records May indoor relocation. Visually stationary frontal outdoor stairwell with a complete two-way passage. Native frames2250–3149 inclusive,900frames at30fps,30seconds; sourcePTS75.0666666667–105.0666666667 exclusive end, lastPTS105.0333333333. Resize1920x1072 to960x536 preserves aspect. Natural forward hard wrap, no blending/reversal/generated frames; no head tracking. Dataset-site-level location, exact camera coordinates unverified.",
     "admissionManifestSha256": "e0cc06397bfebfe314b51c7e737e09471d0fffe62d7dc53dcde0cd430c9d4d46"
+  },
+  {
+    "cityId": "istanbul",
+    "city": "istanbul",
+    "feedId": "city-istanbul-commons-b4286926e72b0338",
+    "source": "https://commons.wikimedia.org/wiki/File:%22Noise_afterwards%22_silent_shot_at_the_Bosphorus.webm",
+    "credit": "Müteferrika",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+    "archiveLabel": "ARCHIVE / CITY VIEW",
+    "locationClaim": "Creator description identifies seaside Bosphorus, Istanbul; distant bridge and opposite shoreline visible; exact camera coordinates unknown.",
+    "provenanceLevel": "STOCK_PUBLISHER_LOCATION",
+    "bundleProvenanceLevel": "publisher-city-claim",
+    "exactCameraCoordinatesVerified": false,
+    "originalAssetKey": "commons/\"Noise_afterwards\"_silent_shot_at_the_Bosphorus.webm",
+    "originalAssetUrl": "https://upload.wikimedia.org/wikipedia/commons/7/71/%22Noise_afterwards%22_silent_shot_at_the_Bosphorus.webm",
+    "originalSha256": "b4286926e72b03381bd603277079ac89a1511d71dbd6f3beb171e42b0e7a1b2d",
+    "loopSha256": "563111284b5ab2a50b3ca705cb2b5223617ce4f71e3b7e563c5c31c0102d8c1b",
+    "posterSha256": "bf12f86bd6865d67f4115c5ca4d766f30edcb217690b0873e61511eb1d339f03",
+    "creditsSha256": "9e2ce75860889ba68ae3d7d59126a29bb27628691682ec58c85f89ab6c18b98d",
+    "reviewedViewId": "istanbul-bosphorus-shore-muteferrika-2017",
+    "reviewRef": "R419 root actual playback and primary rights review; ROOT-PLAYBACK.json; visual four-poster novelty comparison",
+    "sourceWindow": {
+      "start": 25.028,
+      "end": 45.048
+    },
+    "commons": {
+      "fileTitle": "File:\"Noise_afterwards\"_silent_shot_at_the_Bosphorus.webm",
+      "revision": "1034435886",
+      "sourcePageSha256": "31146bb53fbd42339f8de0727c70b1427ca868a2de7c5cbb44b491e0356e8963",
+      "author": "Müteferrika",
+      "derivativeLicense": "CC BY 3.0",
+      "derivativeLicenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "derivativeChanges": "Source frames 750 through 1349 inclusive (PTS 25.028 through 45.015 seconds), constant letterbox removed with crop 1920x816 at x0 y132, picture resized to1280x544, audio removed, H264 encoded; continuous forward playback and natural hard cut wrap; no dissolve, freeze, reverse or stabilization."
+    },
+    "loopNote": "Archived footage, not live. Original fixed shoreline composition with ambient water movement. One physical view only. Continuous forward archive loop, natural hard cut. No official camera claim.",
+    "admissionManifestSha256": "9ecd9aa90bea2f5f31540483c341f67b931cfbf2a7f0644c3f3eb19a641b0077"
   }
 ]
