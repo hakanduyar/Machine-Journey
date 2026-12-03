@@ -7,3 +7,5 @@ Adaptation: source interval 1–15 s, 1280x720, 24fps, muted H.264, 0.5s end/sta
 Original SHA256: EEE29E8908CB6A4A3D5D31A3983EBD3C541007662095F2B63C59F887E3C351D5
 Media retains Pexels terms; no endorsement or factual surveillance/analytics claim.
 
+
+Annotation: automatic detector-seeded native CSRT display markers, independently reviewed for bounded sedan (2–3 s), dark-car front (6–8 s), and separate light-car nose (7–7.5 s) segments. Markers are localized reference points, not complete vehicle extents or surveillance analytics. Unknown outside these segments, including the 13–13.5 s dissolve; no whole-clip tracking or coverage claim.
