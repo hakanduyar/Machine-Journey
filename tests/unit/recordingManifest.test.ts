@@ -24,7 +24,7 @@ describe('recordingManifest (legacy and reviewed imported views)', () => {
   });
 
   it('owns exactly the feeds each city owns (CITIES), all playable in ALL_FEEDS', () => {
-    expect(ACTIVE_RECORDING_COUNTS).toEqual({ physicalViews: 86, recordings: 99, eventRecordings: 13 });
+    expect(ACTIVE_RECORDING_COUNTS).toEqual({ physicalViews: 89, recordings: 102, eventRecordings: 13 });
     const ids = new Set(ALL_FEEDS.map((f) => f.id));
     for (const city of CITIES) {
       const got = manifestCandidatesFor(city.id).map((c) => c.feedId).sort();
@@ -352,5 +352,5 @@ it('admits one reviewed Brooklyn timelapse as one physical view and original',()
  expect(row.license).toBe('CC BY 3.0');
  expect(row.trackingStatus).toBe('NOT_REVIEWED');
  expect(row.trackingCoverage).toMatch(/^UNKNOWN/);
- expect(manifestCandidatesFor('new-york')).toHaveLength(24);
+ expect(manifestCandidatesFor('new-york')).toHaveLength(27);
 });
