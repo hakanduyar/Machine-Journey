@@ -76,6 +76,34 @@ describe('deterministic procedural motion', () => {
 });
 
 describe('content belongs to the active city and the fictional portraits', () => {
+  it('loaded fictional portraits use three stable feed-selected columns without stretching or animation', () => {
+    const sheet = { complete: true, naturalWidth: 1536, naturalHeight: 1024 } as HTMLImageElement;
+    const feeds = Array.from({ length: 200 }, (_, i) => `profile-${i}`).filter(id => feedParams(id, 'paris').recipe === 'classic');
+    const chosen = [0, 1, 2].map(column => feeds.find(id => feedParams(id, 'paris').seed % 3 === column)!);
+    expect(chosen.every(Boolean)).toBe(true);
+    const render = (id: string, image: HTMLImageElement | null, time: number, reduced = false) => {
+      const calls: unknown[][] = [];
+      const ctx = new Proxy({ measureText: (s: string) => ({ width: s.length * 6 }) } as Record<string, unknown>, {
+        get: (o, k: string) => k in o ? o[k] : (...args: unknown[]) => calls.push([k, ...args]),
+        set: () => true,
+      });
+      const cv = { width: CANVAS_W, height: CANVAS_H, getContext: () => ctx } as unknown as HTMLCanvasElement;
+      drawCompanion(cv, 'portrait', 8, 6, { time, reduced, city: cityFacts('paris'), cityId: 'paris', slot: 1, feedLabel: 'ARCHIVE', feedId: id, portraitIdx: 0, portraits: image });
+      return calls;
+    };
+    chosen.forEach((id, column) => {
+      const calls = render(id, sheet, 3); const image = calls.find(c => c[0] === 'drawImage')!;
+      expect(image.slice(2, 6)).toEqual([column * 512, 0, 512, 1024]);
+      expect(Number(image[8]) / Number(image[9])).toBeCloseTo(0.5);
+      expect(calls).toEqual(render(id, sheet, 80));
+      expect(render(id, sheet, 3, true)).toEqual(render(id, sheet, 80, true));
+      expect(calls.filter(c => c[0] === 'fillText' && c[1] === 'DEMO')).toHaveLength(1);
+      expect(calls.some(c => c[1] === 'FICTIONAL PROFILE')).toBe(true);
+    });
+    for (const image of [null, { ...sheet, complete: false }, { ...sheet, naturalWidth: 0 }]) {
+      expect(render(chosen[0], image as HTMLImageElement | null, 3).some(c => c[0] === 'drawImage')).toBe(false);
+    }
+  });
   it('city facts come from the catalog (verified places keep their source label; stock cities say archive place)', () => {
     expect(cityFacts('butlerville').place).toContain('BUTLERVILLE');
     expect(cityFacts('butlerville').source).toBe('MEVA collection');
