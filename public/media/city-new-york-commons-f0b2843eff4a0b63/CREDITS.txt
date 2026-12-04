@@ -1,0 +1,8 @@
+File:Time_Lapse_of_New_York_City.ogv
+Creator: Tyler Sparks
+Source: https://commons.wikimedia.org/wiki/File:Time_Lapse_of_New_York_City.ogv
+Original media: https://upload.wikimedia.org/wikipedia/commons/9/9a/Time_Lapse_of_New_York_City.ogv
+License: CC BY 2.0 https://creativecommons.org/licenses/by/2.0/
+Changes: Daylight excerpt 0–20 seconds, preserved decoded 506x281 image with one bottom padding row to 506x282, H.264 encoding, muted. No upscale, blend or reversal.
+Derivative license: CC BY 2.0 https://creativecommons.org/licenses/by/2.0/
+Archived footage, not live CCTV. Exact camera coordinates unverified. Attribution does not imply creator endorsement. Media license applies separately from software.
