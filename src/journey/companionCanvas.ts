@@ -61,6 +61,20 @@ const PAINT: Record<Role, (c: Ctx, W: number, H: number, d: CompanionDraw, t: nu
     const p = feedParams(d.feedId, d.cityId, d.slot); const tt = t + p.phase;
     const pad = W * 0.06; const ph = H * 0.76; const pw = W - pad * 2;
     c.fillStyle = '#0d1418'; c.fillRect(pad, pad, pw, ph);
+    const sheet = d.portraits;
+    if (sheet?.complete && sheet.naturalWidth > 0 && sheet.naturalHeight > 0) {
+      // Authored fictional adults, never identities inferred from the camera. Preserve each column's aspect.
+      const sw = sheet.naturalWidth / 3; const sh = sheet.naturalHeight;
+      const scale = Math.min(pw / sw, ph / sh); const dw = sw * scale; const dh = sh * scale;
+      const x = pad + (pw - dw) / 2; const y = pad + (ph - dh) / 2;
+      c.drawImage(sheet, (p.seed % 3) * sw, 0, sw, sh, x, y, dw, dh);
+      brackets(c, x, y, dw, dh, Math.min(dw, dh) * 0.12);
+      const fs = Math.min(H * 0.052, W * 0.075);
+      put(c, 'FICTIONAL PROFILE', pad, pad + ph + fs * 1.45, fs, INK, pw, '600 ');
+      put(c, d.feedLabel, pad, pad + ph + fs * 2.6, fs * 0.8, DIM, pw * 0.7);
+      demo(c, W, fs * 0.8);
+      return;
+    }
     const n = 14 + Math.floor(p.a * 10); const sy = tri(tt / (4 + p.b * 3));
     const pts = Array.from({ length: n }, (_, i) => ({
       x: pad + pw * (0.08 + 0.84 * (unit(p.seed, i * 2) * 0.8 + 0.2 * noiseAt(p.seed + i, tt * 0.25))),
