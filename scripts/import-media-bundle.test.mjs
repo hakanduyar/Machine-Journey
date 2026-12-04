@@ -49,7 +49,7 @@ test('Commons CC BY-SA 2.0 requires exact license URL and equal derivative licen
  const f=await commonsFixture(t),url2='https://creativecommons.org/licenses/by-sa/2.0/',setCredits=async()=>{const credit=[f.item.source,f.item.originalMedia,f.item.licenseUrl,f.item.commons.author,f.item.commons.derivativeChanges].join('\n');await fs.writeFile(path.join(f.opts.bundleDir,'CREDITS.txt'),credit);f.item.creditsSha256=digest(credit);};
  Object.assign(f.item,{license:'CC BY-SA 2.0',licenseUrl:url2});Object.assign(f.item.commons,{derivativeLicense:'CC BY-SA 2.0',derivativeLicenseUrl:url2});await setCredits();await f.save();
  const base=structuredClone(f.item);
- for(const patch of [{commons:{...base.commons,derivativeLicense:'CC BY-SA 4.0'}},{commons:{...base.commons,derivativeLicenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/'}},{licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/'},{license:'CC BY-SA 3.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',commons:{...base.commons,derivativeLicense:'CC BY-SA 3.0',derivativeLicenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/'}},{license:'CC BY 2.0',licenseUrl:'https://creativecommons.org/licenses/by/2.0/',commons:{...base.commons,derivativeLicense:'CC BY 2.0',derivativeLicenseUrl:'https://creativecommons.org/licenses/by/2.0/'}}]){Object.assign(f.item,structuredClone(base),patch);await setCredits();await f.save();await assert.rejects(importBundle(f.opts),/unsupported Commons license or derivative ShareAlike/);}
+ for(const patch of [{commons:{...base.commons,derivativeLicense:'CC BY-SA 4.0'}},{commons:{...base.commons,derivativeLicenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/'}},{licenseUrl:'https://creativecommons.org/licenses/by-sa/4.0/'},{license:'CC BY-SA 3.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',commons:{...base.commons,derivativeLicense:'CC BY-SA 3.0',derivativeLicenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/'}},{license:'CC BY 1.0',licenseUrl:'https://creativecommons.org/licenses/by/1.0/',commons:{...base.commons,derivativeLicense:'CC BY 1.0',derivativeLicenseUrl:'https://creativecommons.org/licenses/by/1.0/'}}]){Object.assign(f.item,structuredClone(base),patch);await setCredits();await f.save();await assert.rejects(importBundle(f.opts),/unsupported Commons license or derivative ShareAlike/);}
  Object.assign(f.item,structuredClone(base));await setCredits();await f.save();
  const applied=await importBundle({...f.opts,apply:true}),rows=JSON.parse(await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json'),'utf8'));
  assert.equal(applied.added,1);assert.equal(rows[0].license,'CC BY-SA 2.0');assert.equal(rows[0].licenseUrl,url2);assert.equal(rows[0].commons.derivativeLicense,'CC BY-SA 2.0');assert.equal(rows[0].commons.derivativeLicenseUrl,url2);
@@ -139,4 +139,21 @@ test('IA evidence query credentials are rejected without echoing values',async t
  for(const query of ['access_token=synthetic-fixture','TOKEN=synthetic-fixture','api_key=synthetic-fixture','key=synthetic-fixture','secret=synthetic-fixture','auth=synthetic-fixture','signature=synthetic-fixture','X-Amz-Signature=synthetic-fixture','%61ccess_token=synthetic-fixture','%2561ccess_token=synthetic-fixture','note=password%3Dsynthetic-fixture']){
  f.item.internetArchive.licenseEvidenceUrl='https://creator.example.com/evidence?'+query;await f.save();await assert.rejects(importBundle({...f.opts,apply:true}),e=>/credential-like evidence URL query/.test(e.message)&&!e.message.includes('synthetic-fixture'));
  }
+});
+
+test('Commons CC BY 2.0 accepts only its exact license pair and preserves derivative attribution',async t=>{
+ const f=await commonsFixture(t),licenseUrl='https://creativecommons.org/licenses/by/2.0/';
+ Object.assign(f.item,{license:'CC BY 2.0',licenseUrl});
+ Object.assign(f.item.commons,{derivativeLicense:'CC BY 2.0',derivativeLicenseUrl:licenseUrl,derivativeChanges:'Daylight excerpt, muted, padded one row; derivative CC BY 2.0.'});
+ const save=async()=>{const credit=[f.item.source,f.item.originalMedia,f.item.licenseUrl,f.item.commons.author,f.item.commons.derivativeChanges].join('\n');await fs.writeFile(path.join(f.opts.bundleDir,'CREDITS.txt'),credit);f.item.creditsSha256=digest(credit);await f.save();};
+ await save();const base=structuredClone(f.item);
+ for(const patch of [{licenseUrl:'https://creativecommons.org/licenses/by/3.0/'},{licenseUrl:'https://creativecommons.org/licenses/by/2.0'},{commons:{...base.commons,derivativeLicense:'CC BY-SA 2.0'}},{commons:{...base.commons,derivativeLicenseUrl:'https://creativecommons.org/licenses/by/3.0/'}}]){
+  Object.assign(f.item,structuredClone(base),patch);await save();await assert.rejects(importBundle({...f.opts,apply:true}),/unsupported Commons license or derivative ShareAlike/);
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json'))),[]);
+ }
+ Object.assign(f.item,structuredClone(base));await save();const applied=await importBundle({...f.opts,apply:true});
+ const rows=JSON.parse(await fs.readFile(path.join(f.opts.root,'public/media/city-sources-extra.json'),'utf8'));
+ assert.equal(applied.added,1);assert.equal(rows[0].license,'CC BY 2.0');assert.equal(rows[0].licenseUrl,licenseUrl);
+ assert.equal(rows[0].commons.derivativeLicense,'CC BY 2.0');assert.equal(rows[0].commons.derivativeChanges,base.commons.derivativeChanges);
+ assert.equal((await importBundle({...f.opts,apply:true})).filesWritten,0);
 });
